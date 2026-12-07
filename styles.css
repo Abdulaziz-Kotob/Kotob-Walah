@@ -44,7 +44,7 @@ img { max-width: 100%; display: block; }
 /* ---------------- Home ---------------- */
 .home {
   min-height: 100vh; min-height: 100dvh;
-  background: var(--sky) url('assets/bg-home.svg') left center / cover no-repeat;
+  background: var(--sky); position: relative; overflow: hidden;
   display: flex; justify-content: flex-start; align-items: center;
 }
 .hero {
@@ -58,6 +58,20 @@ img { max-width: 100%; display: block; }
 .logo3d canvas { opacity: 0; cursor: grab; touch-action: pan-y; }
 .logo3d.live canvas { opacity: 1; }
 .logo3d.live .logo-still { opacity: 0; }
+/* a solid sun-yellow ball behind the line logo, so the still logo shows clearly when 3D can't run */
+.logo3d::before { content: ''; position: absolute; left: 5.3%; top: 2.5%; width: 88.6%; aspect-ratio: 1 / 1; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #ffe892 0, #f7c93a 38%, #f2b40c 66%, #d99a00 100%); box-shadow: 0 10px 26px -12px rgba(120, 80, 0, .55); transition: opacity .8s ease; }
+.logo3d.live::before { opacity: 0; }
+/* until (or unless) the 3D logo runs, the yellow ball still turns: its squares slide round like a spinning globe */
+.logo3d::after { content: ''; position: absolute; left: 5.3%; top: 2.5%; width: 88.6%; aspect-ratio: 1 / 1; border-radius: 50%; transition: opacity .8s ease;
+  background:
+    radial-gradient(circle at 36% 30%, rgba(255,255,255,.45) 0, rgba(255,255,255,0) 42%, rgba(110,70,0,0) 62%, rgba(110,70,0,.38) 100%),
+    conic-gradient(rgba(150,100,0,.42) 25%, transparent 0 50%, rgba(150,100,0,.42) 0 75%, transparent 0);
+  background-size: 100% 100%, 22px 22px;
+  animation: globe 1.35s linear infinite; }
+@keyframes globe { to { background-position: 0 0, -44px 0; } }
+.logo3d.live::after { opacity: 0; animation: none; }
+.logo3d .logo-still { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .logo3d::after { animation: none; } }
 .wordmark {
   width: clamp(80px, 9vh, 110px); aspect-ratio: 1124 / 684; margin-top: -.6rem;
   background: #000;
@@ -91,6 +105,22 @@ img { max-width: 100%; display: block; }
 @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(242, 180, 12, .65), 0 6px 16px -6px rgba(107, 74, 0, .55); } 60% { box-shadow: 0 0 0 14px rgba(242, 180, 12, 0), 0 6px 16px -6px rgba(107, 74, 0, .55); } }
 .hint { margin-top: .9rem; font-size: .88rem; color: var(--ink-2); }
 .hint b { color: var(--sun-ink); }
+
+/* the home picture in layers: the tree and the nuwair sway in the wind, the starlings flap */
+.scene { position: fixed; inset: 0; pointer-events: none; }
+.home.view { animation-name: fade-in; }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.scene img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hero { position: relative; z-index: 1; }
+.scene .tree, .scene .leaves { transform-origin: 2.3% 92%; animation: sway 7s ease-in-out infinite alternate; }
+.scene .leaves { animation-name: sway-leaves; animation-duration: 5.3s; animation-delay: -1.2s; }
+.scene .fl { transform-origin: 50% 98%; animation: bend 3.4s ease-in-out infinite alternate; }
+.scene .fl1 { animation-duration: 4.1s; animation-delay: -1.3s; }
+.scene .fl2 { animation-duration: 2.9s; animation-delay: -2.2s; }
+@keyframes sway { from { transform: rotate(-.45deg); } to { transform: rotate(.55deg); } }
+@keyframes sway-leaves { from { transform: rotate(-.7deg) skewX(-.4deg); } to { transform: rotate(.8deg) skewX(.5deg); } }
+@keyframes bend { from { transform: skewX(-2.5deg); } to { transform: skewX(4deg); } }
+@media (prefers-reduced-motion: reduce) { .scene .tree, .scene .leaves, .scene .fl { animation: none; } }
 
 /* ---------------- Inner pages: eucalyptus frame ---------------- */
 .framed {
@@ -350,7 +380,7 @@ textarea.input { min-height: 110px; resize: vertical; line-height: 1.7; }
   .finder-row { grid-template-columns: 1fr; }
 }
 @media (max-width: 760px) {
-  .home { background-position: 12% bottom; }
+  
   .hero { width: 100%; margin: 0; padding: 3vh 1.2rem 22vh; background: linear-gradient(180deg, rgba(212,230,240,.0), rgba(212,230,240,.72) 18%, rgba(212,230,240,.72) 82%, rgba(212,230,240,0)); }
   .framed { background-attachment: scroll; }
   .topbar { padding: .8rem 1rem; flex-wrap: wrap; }

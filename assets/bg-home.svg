@@ -14,16 +14,16 @@
       <polyline points="13,-10 13,0" fill="none" stroke="#c9835a" stroke-width="2.6" stroke-linecap="round"/>
       <polyline points="-7,1 -1,0 5,2" fill="none" stroke="#c9835a" stroke-width="2" stroke-linecap="round"/>
       <polyline points="7,1 13,0 19,2" fill="none" stroke="#c9835a" stroke-width="2" stroke-linecap="round"/>
-      <polygon points="-74,-18 -30,-31 -28,-16" fill="#4a4d52"/>
-      <polygon points="-74,-18 -28,-16 -64,-6" fill="#5c5f66"/>
-      <polygon points="-30,-31 0,-62 30,-52 10,-30" fill="#6b6e74"/>
-      <polygon points="-28,-16 -30,-31 10,-30 12,-6" fill="#7a7d83"/>
-      <polygon points="10,-30 30,-52 37,-28 12,-6" fill="#8a8d93"/>
-      <polygon points="-36,-30 -2,-57 18,-36" fill="#9a9da2"/>
-      <polygon points="-36,-30 18,-36 4,-21" fill="#60636a"/>
+      <polygon points="-74,-18 -30,-31 -28,-16" fill="#9a9ea3"/>
+      <polygon points="-74,-18 -28,-16 -64,-6" fill="#a7abb0"/>
+      <polygon points="-30,-31 0,-62 30,-52 10,-30" fill="#b4b8bc"/>
+      <polygon points="-28,-16 -30,-31 10,-30 12,-6" fill="#c1c4c8"/>
+      <polygon points="10,-30 30,-52 37,-28 12,-6" fill="#cbced2"/>
+      <polygon points="-36,-30 -2,-57 18,-36" fill="#d4d7da"/>
+      <polygon points="-36,-30 18,-36 4,-21" fill="#aeb2b7"/>
       <polygon points="-36,-30 -2,-57 -10,-36" fill="#000" opacity="0.18"/>
-      <polygon points="22,-56 38,-75 55,-63 34,-46" fill="#55585e"/>
-      <polygon points="30,-52 55,-63 41,-43" fill="#80838a"/>
+      <polygon points="22,-56 38,-75 55,-63 34,-46" fill="#a2a6ab"/>
+      <polygon points="30,-52 55,-63 41,-43" fill="#c6c9cd"/>
       <polygon points="51,-67 78,-59 53,-59" fill="#f0c02a"/>
       <polygon points="53,-59 78,-59 55,-54" fill="#c99412"/>
       <circle cx="42" cy="-62" r="2.8" fill="#f4f1e6"/><circle cx="42.6" cy="-62" r="1.3" fill="#111"/>
@@ -37,13 +37,13 @@
     <symbol id="petal" overflow="visible"><polygon points="0,0 -7,-11 0,-23"/><polygon points="0,0 7,-11 0,-23"/><polygon points="0,0 7,-11 0,-23" fill="#fff" opacity="0.3"/><line x1="0" y1="0" x2="0" y2="-23" stroke="#fff" stroke-opacity="0.35" stroke-width="0.8"/></symbol>
     <symbol id="flower" overflow="visible"><use href="#petal"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/><use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/></symbol>
     <symbol id="starfly" overflow="visible">
-      <polygon points="-58,4 -30,-4 -30,8" fill="#4a4d52"/>
-      <polygon points="-30,-4 -6,-52 8,-6" fill="#9a9da2"/>
+      <polygon points="-58,4 -30,-4 -30,8" fill="#9a9ea3"/>
+      <polygon points="-30,-4 -6,-52 8,-6" fill="#d4d7da"/>
       <polygon points="-30,-4 -6,-52 -14,-6" fill="#000" opacity="0.2"/>
-      <polygon points="-30,8 -4,48 10,8" fill="#8a8d93"/>
-      <polygon points="-30,-4 30,-8 40,4 -30,8" fill="#6b6e74"/>
-      <polygon points="-30,4 40,4 30,10 -30,8" fill="#7a7d83"/>
-      <polygon points="30,-8 46,-12 52,-2 40,4" fill="#55585e"/>
+      <polygon points="-30,8 -4,48 10,8" fill="#cbced2"/>
+      <polygon points="-30,-4 30,-8 40,4 -30,8" fill="#b4b8bc"/>
+      <polygon points="-30,4 40,4 30,10 -30,8" fill="#c1c4c8"/>
+      <polygon points="30,-8 46,-12 52,-2 40,4" fill="#a2a6ab"/>
       <polygon points="50,-8 68,-3 50,-1" fill="#f0c02a"/>
       <circle cx="44" cy="-6" r="2" fill="#f4f1e6"/>
       <g fill="#ededed" opacity="0.85"><polygon points="-10,-1 -7,-4 -5,0"/><polygon points="8,0 11,-3 13,1"/><polygon points="22,-3 25,-6 27,-2"/><polygon points="-16,-20 -13,-23 -11,-19"/></g>
@@ -2002,15 +2002,15 @@
 <polygon fill="#b3a891" points="798,700 799.7,597.4 798,490 784.1,490.2 782.3,597.4 777,699.6"/>
 <polygon fill="#ddd5c2" points="813.6,712.5 885.5,617.5 950.1,526.7 939.6,518.8 872.4,607.2 798,700"/>
 <polygon fill="#b3a891" points="798,700 872.4,607.2 939.6,518.8 929.1,510.8 859.3,597 782.4,687.5"/>
-<use href="#starling" transform="translate(1015.2,480.7) scale(0.8,0.8)"/>
-<use href="#starling" transform="translate(666.3,309.6) scale(-0.8,0.8)"/>
-<use href="#starling" transform="translate(928.5,345.4) scale(1,1)"/>
-<use href="#starling" transform="translate(878.8,844.9) scale(-1,1)"/>
-<use href="#starling" transform="translate(581.8,797.8) scale(0.8,0.8)"/>
-<use href="#starling" transform="translate(582.8,481.6) scale(-0.9,0.9)"/>
-<use href="#starfly" transform="translate(1330,200) scale(0.9) rotate(-8)"/>
-<use href="#starfly" transform="translate(1440,290) scale(-0.7,0.7) rotate(6)"/>
-<use href="#starfly" transform="translate(250,170) scale(-0.75,0.75) rotate(-4)"/>
+<use href="#starling" transform="translate(1015.2,480.7) scale(0.48,0.48)"/>
+<use href="#starling" transform="translate(666.3,309.6) scale(-0.48,0.48)"/>
+<use href="#starling" transform="translate(928.5,345.4) scale(0.6,0.6)"/>
+<use href="#starling" transform="translate(878.8,844.9) scale(-0.6,0.6)"/>
+<use href="#starling" transform="translate(581.8,797.8) scale(0.48,0.48)"/>
+<use href="#starling" transform="translate(582.8,481.6) scale(-0.54,0.54)"/>
+
+
+
 <use href="#leaf" fill="#4f7a70" transform="translate(432.2,458.9) rotate(-14.5) scale(0.4,0.4)"/>
 <use href="#leaf" fill="#5a8278" transform="translate(379,466.1) rotate(209.2) scale(-0.5,0.5)"/>
 <use href="#leaf" fill="#a6c6ba" transform="translate(349.3,467.8) rotate(203.4) scale(-0.5,0.5)"/>
@@ -2475,4 +2475,5 @@
 <use href="#flower" fill="#f2c230" transform="translate(1556.5,1094.7) rotate(57.9) scale(0.7)"/>
 <circle cx="1556.5" cy="1094.7" r="3.2" fill="#d9822b"/>
   </g>
+<g filter="url(#sh)"><use href="#starling" transform="translate(1125,456) scale(0.42,0.42)"/><use href="#starling" transform="translate(1090,840) scale(-0.42,0.42)"/><use href="#starfly" transform="translate(1330,190) scale(0.5,0.5) rotate(-8)"/><use href="#starfly" transform="translate(1420,250) scale(-0.42,0.42) rotate(6)"/><use href="#starfly" transform="translate(1480,170) scale(0.38,0.38) rotate(-4)"/><use href="#starfly" transform="translate(1385,330) scale(0.4,0.4) rotate(10)"/><use href="#starfly" transform="translate(1540,300) scale(-0.36,0.36) rotate(-6)"/><use href="#starfly" transform="translate(1600,140) scale(0.34,0.34) rotate(4)"/><use href="#starfly" transform="translate(1680,220) scale(-0.3,0.3) rotate(-10)"/><use href="#starfly" transform="translate(1760,120) scale(0.32,0.32) rotate(6)"/><use href="#starfly" transform="translate(1250,110) scale(-0.45,0.45) rotate(-3)"/><use href="#starfly" transform="translate(2380,90) scale(0.3,0.3) rotate(-6)"/><use href="#starfly" transform="translate(2460,150) scale(-0.28,0.28) rotate(8)"/><use href="#starfly" transform="translate(2540,80) scale(0.27,0.27) rotate(-4)"/><use href="#starfly" transform="translate(2620,190) scale(-0.3,0.3) rotate(5)"/><use href="#starfly" transform="translate(2700,120) scale(0.25,0.25) rotate(-8)"/><use href="#starfly" transform="translate(1170,260) scale(0.4,0.4) rotate(7)"/></g>
 </svg>

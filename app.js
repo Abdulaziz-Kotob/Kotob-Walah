@@ -66,6 +66,11 @@
     }).join('');
     app.innerHTML =
       '<main id="main" class="home view">' +
+        '<div class="scene" aria-hidden="true">' +
+          '<img src="assets/home-base.svg" alt="">' +
+          '<img class="fl fl0" src="assets/home-flowers-0.svg" alt=""><img class="fl fl1" src="assets/home-flowers-1.svg" alt=""><img class="fl fl2" src="assets/home-flowers-2.svg" alt="">' +
+          '<img class="tree" src="assets/home-tree.svg" alt=""><img class="leaves" src="assets/home-leaves.svg" alt=""><img class="tree birds" src="assets/home-birds.svg" alt="">' +
+        '</div>' +
         '<section class="hero" aria-labelledby="mission-title">' +
           '<div class="logo3d" id="logo3d"><img class="logo-still" src="assets/logo-ball.png" alt="" width="748" height="700"></div>' +
           '<div class="wordmark" role="img" aria-label="كتب وله"></div>' +
