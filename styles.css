@@ -70,7 +70,9 @@ img { max-width: 100%; display: block; }
 .mission li { opacity: 0; animation: line .7s ease forwards; }
 /* Wide screens: the lines flow side by side across the blue sky */
 @media (min-width: 761px) {
-  .hero { width: min(58vw, 1000px); margin-inline-start: 3vw; }
+  /* the tree takes the left side: its width grows with the picture (which fills the screen), so center the text in the blue space to its right */
+  .home { --tree: max(18.3vw, 47.6vh); justify-content: center; padding-left: var(--tree); }
+  .hero { width: min(1000px, calc(100vw - var(--tree) - 8vw)); margin-inline-start: 0; }
   .mission { line-height: 2.05; margin-top: .6rem; }
   .mission li { display: inline; }
   .mission li::after { content: ' '; }
@@ -89,11 +91,7 @@ img { max-width: 100%; display: block; }
   animation: pulse 2.2s ease-in-out 3.2s infinite;
   transition: transform .2s, filter .2s;
 }
-.follow::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
-  background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.75) 50%, transparent 60%) no-repeat;
-  background-size: 250% 100%; background-position: 200% 0; animation: shine 3.4s ease-in-out 3.6s infinite; }
 .follow::before { content: ''; position: absolute; inset: 1px 6% 52%; z-index: -1; border-radius: 999px; pointer-events: none; background: linear-gradient(180deg, rgba(255,255,255,.45), rgba(255,255,255,0)); }
-@keyframes shine { 0% { background-position: 200% 0; } 45%, 100% { background-position: -100% 0; } }
 .follow:hover { filter: brightness(1.12) saturate(1.1); transform: translateY(-2px); }
 .follow .arrow { font-family: var(--sans); font-size: .7em; transition: transform .2s; }
 .follow:hover .arrow { transform: translateX(-4px); }
