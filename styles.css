@@ -228,7 +228,19 @@ h3 { font-size: 1.15rem; }
 .prop.plant::after { content: ''; position: absolute; bottom: 28px; left: 4px; width: 46px; height: 62px; background: linear-gradient(100deg, var(--leaf-3) 0 50%, var(--leaf-2) 50%); clip-path: polygon(50% 0, 64% 40%, 100% 22%, 72% 62%, 92% 100%, 8% 100%, 28% 62%, 0 22%, 36% 40%); }
 
 .perch { display: flex; flex-direction: column; align-items: center; margin-inline-start: 14px; }
-.perch svg { width: 78px; height: 44px; margin-bottom: -4px; }
+.perch svg { width: 78px; height: 44px; margin-bottom: -10px; position: relative; z-index: 1; }
+/* the bird stands on the upper side twig instead of the branch tip (phones hide the branch, so it stays put there) */
+@media (min-width: 761px) { .perch svg { transform: translate(-2px, 25px); } }
+/* the perched bird lifts and flaps its wing now and then */
+.perch .wing { transform-box: fill-box; transform-origin: 88% 45%; animation: perch-flap 3.6s ease-in-out infinite; }
+@keyframes perch-flap {
+  0%, 60%, 100% { transform: rotate(0deg); }
+  64% { transform: rotate(-55deg); } 68% { transform: rotate(4deg); }
+  72% { transform: rotate(-50deg); } 76% { transform: rotate(2deg); }
+  80% { transform: rotate(-40deg); } 85% { transform: rotate(0deg); }
+}
+/* the bird's perch: a dry, bare branch with two snapped-off twigs */
+.perch .prop { width: 52px; height: 124px; opacity: 1; background: linear-gradient(100deg, #b39b7d 0 50%, #8f765c 50%); clip-path: polygon(38% 100%, 41% 74%, 43% 60%, 9% 41%, 4% 34%, 12% 37%, 43% 53%, 44% 24%, 46% 7%, 49% 0, 53% 0, 55% 8%, 56% 29%, 84% 15%, 93% 10%, 88% 19%, 57% 38%, 58% 66%, 62% 100%); }
 
 /* loading skeleton */
 .skeleton .book { background: linear-gradient(90deg, #ddd3bf 0%, #ebe3d3 40%, #ddd3bf 80%); background-size: 300% 100%; animation: shimmer 1.2s linear infinite; pointer-events: none; box-shadow: none; }
