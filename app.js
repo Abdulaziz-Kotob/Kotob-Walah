@@ -161,9 +161,44 @@
       '<span class="t">' + esc(b.title) + '</span><img class="mark" src="' + (b.mark || 'assets/logo.png') + '" alt="" aria-hidden="true">' +
       '<span class="tip" role="tooltip"><b>' + esc(b.title) + '</b>' + esc([b.author, b.genre].filter(Boolean).join(' · ')) + '</span></a>';
   }
+  // a cascade bonsai eucalyptus: a little pot on the shelf, the trunk rises, bends over and spills down past the front of the plank,
+  // with branches ending in pads of origami-folded leaves
+  function eucalyptus() {
+    var greens = ['#5f8a7e', '#86ad9f', '#4f7a70', '#a6c6ba', '#6f9a8d', '#9bbfb2'];
+    // [x, y, leaves, size, turn]: one pad of leaves at the end of each branch
+    var pads = [[58, 46, 7, .5, 0], [30, 64, 6, .44, 40], [78, 40, 6, .46, 200], [100, 50, 7, .5, 20], [124, 84, 7, .52, 70], [104, 108, 6, .46, 150],
+      [138, 120, 6, .48, 100], [116, 144, 6, .46, 160], [138, 160, 7, .5, 120], [124, 178, 5, .42, 180]];
+    var leaves = '', n = 0;
+    pads.forEach(function (p) {
+      for (var i = 0; i < p[2]; i++) {
+        var a = p[4] + i * (360 / p[2]) + (i % 2 ? 14 : -10);
+        leaves += '<use href="#euc-leaf" fill="' + greens[(n++) % greens.length] + '" transform="translate(' + p[0] + ',' + p[1] + ') rotate(' + a.toFixed(0) + ') scale(' + (p[3] * (i % 3 ? 1 : .8)).toFixed(2) + ')"/>';
+      }
+    });
+    return '<svg viewBox="0 0 150 240" aria-hidden="true"><defs><symbol id="euc-leaf" overflow="visible"><polygon points="0,0 -7,9 -8,24 0,40"/><polygon points="0,0 7,11 7,26 0,40"/>' +
+      '<polygon points="0,0 -7,9 -8,24 0,40" fill="#000" opacity=".16"/><polygon points="0,0 7,11 7,26 0,40" fill="#fff" opacity=".2"/></symbol></defs>' +
+      '<g fill="none" stroke-linecap="round" stroke-linejoin="round">' +
+      // trunk: up out of the pot, over the edge, and down
+      '<path d="M46 116 C44 96 50 80 62 70 C80 56 104 60 116 80 C126 96 126 112 125 126 C124 140 128 156 132 166" stroke="#7a4f3c" stroke-width="7"/>' +
+      '<path d="M46 116 C44 96 50 80 62 70 C80 56 104 60 116 80 C126 96 126 112 125 126 C124 140 128 156 132 166" stroke="#a9765c" stroke-width="2.2" transform="translate(-1.4,-1)"/>' +
+      // branches
+      '<path d="M56 74 C54 64 56 56 58 50" stroke="#7a4f3c" stroke-width="3.4"/>' +
+      '<path d="M52 82 C44 78 36 72 30 66" stroke="#7a4f3c" stroke-width="3"/>' +
+      '<path d="M88 62 C92 58 96 55 100 50" stroke="#7a4f3c" stroke-width="3"/>' +
+      '<path d="M72 62 C74 54 76 46 78 40" stroke="#7a4f3c" stroke-width="2.6"/>' +
+      '<path d="M120 92 C122 89 123 86 124 84" stroke="#7a4f3c" stroke-width="3"/>' +
+      '<path d="M125 104 C116 105 110 106 104 108" stroke="#7a4f3c" stroke-width="2.8"/>' +
+      '<path d="M125 116 C130 117 135 118 138 120" stroke="#7a4f3c" stroke-width="2.8"/>' +
+      '<path d="M125 134 C120 138 118 141 116 144" stroke="#7a4f3c" stroke-width="2.6"/>' +
+      '<path d="M131 164 C128 170 126 174 124 178" stroke="#7a4f3c" stroke-width="2.2"/></g>' +
+      leaves +
+      // the shallow bonsai pot, sitting on the plank
+      '<polygon points="16,104 82,104 76,120 22,120" fill="#3f6f8f"/><polygon points="49,104 82,104 76,120 49,120" fill="#2f5a77"/>' +
+      '<rect x="13" y="101" width="72" height="5" rx="1.5" fill="#4d82a6"/><ellipse cx="47" cy="102.5" rx="30" ry="2" fill="#6b4a3a" opacity=".55"/></svg>';
+  }
   function shelfRows(skeleton) {
     function row(list) {
-      return '<div class="shelf-row"><span class="prop plant" aria-hidden="true"></span>' +
+      return '<div class="shelf-row"><span class="prop plant" aria-hidden="true">' + eucalyptus() + '</span>' +
         list.map(function (x) { return skeleton ? '<span class="book" style="--h:' + x.h + 'px;--w:' + x.w + 'px"></span>' : spine(x); }).join('') +
         '<span class="perch" aria-hidden="true">' + bird() + '<span class="prop"></span></span></div><div class="plank" aria-hidden="true"></div>';
     }

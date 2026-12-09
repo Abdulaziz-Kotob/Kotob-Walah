@@ -226,9 +226,9 @@ h3 { font-size: 1.15rem; }
 .book .tip b { font-family: var(--serif); font-size: 1rem; display: block; }
 .book:hover .tip, .book:focus-visible .tip { opacity: 1; transform: translate(-50%, 0); }
 .prop { width: 34px; height: 120px; align-self: flex-end; background: linear-gradient(100deg, #a9c9d8 0 50%, #93b6c7 50%); clip-path: polygon(0 100%, 100% 100%, 100% 30%, 50% 0, 0 30%); opacity: .9; }
-.prop.plant { width: 54px; height: 90px; background: none; clip-path: none; position: relative; }
-.prop.plant::before { content: ''; position: absolute; bottom: 0; left: 10px; width: 34px; height: 30px; background: linear-gradient(100deg, #c4744f 0 50%, #a95f3f 50%); clip-path: polygon(0 0, 100% 0, 85% 100%, 15% 100%); }
-.prop.plant::after { content: ''; position: absolute; bottom: 28px; left: 4px; width: 46px; height: 62px; background: linear-gradient(100deg, var(--leaf-3) 0 50%, var(--leaf-2) 50%); clip-path: polygon(50% 0, 64% 40%, 100% 22%, 72% 62%, 92% 100%, 8% 100%, 28% 62%, 0 22%, 36% 40%); }
+/* a cascade bonsai eucalyptus: the pot sits on the plank, the branches spill down over its front edge */
+.prop.plant { width: 96px; height: 120px; background: none; clip-path: none; opacity: 1; position: absolute; bottom: 0; inset-inline-start: 2.4rem; z-index: 3; }
+.prop.plant svg { position: absolute; bottom: -120px; left: 0; width: 150px; height: 240px; display: block; overflow: visible; }
 
 .perch { display: flex; flex-direction: column; align-items: center; margin-inline-start: 14px; }
 .perch svg { width: 78px; height: 44px; margin-bottom: -10px; position: relative; z-index: 1; }
