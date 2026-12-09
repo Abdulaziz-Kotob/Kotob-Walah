@@ -161,40 +161,57 @@
       '<span class="t">' + esc(b.title) + '</span><img class="mark" src="' + (b.mark || 'assets/logo.png') + '" alt="" aria-hidden="true">' +
       '<span class="tip" role="tooltip"><b>' + esc(b.title) + '</b>' + esc([b.author, b.genre].filter(Boolean).join(' · ')) + '</span></a>';
   }
-  // a cascade bonsai eucalyptus: a little pot on the shelf, the trunk rises, bends over and spills down past the front of the plank,
-  // with branches ending in pads of origami-folded leaves
+  // eucalyptus branches lying on the shelf: they run along the plank, bend over the front edge and cascade down,
+  // with origami-folded leaves spread one by one along every stem
   function eucalyptus() {
     var greens = ['#5f8a7e', '#86ad9f', '#4f7a70', '#a6c6ba', '#6f9a8d', '#9bbfb2'];
-    // [x, y, leaves, size, turn]: one pad of leaves at the end of each branch
-    var pads = [[58, 46, 7, .5, 0], [30, 64, 6, .44, 40], [78, 40, 6, .46, 200], [100, 50, 7, .5, 20], [124, 84, 7, .52, 70], [104, 108, 6, .46, 150],
-      [138, 120, 6, .48, 100], [116, 144, 6, .46, 160], [138, 160, 7, .5, 120], [124, 178, 5, .42, 180]];
-    var leaves = '', n = 0;
-    pads.forEach(function (p) {
-      for (var i = 0; i < p[2]; i++) {
-        var a = p[4] + i * (360 / p[2]) + (i % 2 ? 14 : -10);
-        leaves += '<use href="#euc-leaf" fill="' + greens[(n++) % greens.length] + '" transform="translate(' + p[0] + ',' + p[1] + ') rotate(' + a.toFixed(0) + ') scale(' + (p[3] * (i % 3 ? 1 : .8)).toFixed(2) + ')"/>';
+    // [width, points]: four main branches lying on the plank and spilling over the edge, then side twigs.
+    // Leaves grow one by one along every stem, on alternate sides, drooping like a real eucalyptus.
+    var stems = [
+      [5.5, [[6, 116], [40, 116], [80, 114], [110, 113], [124, 122], [128, 145], [126, 175], [130, 205], [128, 232]]],
+      [4.5, [[18, 117], [60, 117], [96, 116], [114, 120], [119, 140], [114, 162], [108, 188], [103, 212]]],
+      [4, [[30, 116], [70, 114], [104, 110], [126, 112], [138, 126], [142, 150], [145, 180]]],
+      [3.6, [[10, 115], [34, 108], [58, 96], [78, 84], [98, 74]]],
+      [2.4, [[50, 116], [54, 98], [60, 80], [64, 64]]],
+      [2, [[86, 115], [96, 100], [108, 90]]],
+      [2, [[123, 130], [112, 140], [98, 148]]],
+      [2, [[128, 168], [138, 182], [142, 198]]],
+      [1.8, [[115, 178], [104, 192], [97, 208]]],
+      [2, [[24, 116], [18, 100], [14, 84]]],
+      [1.8, [[66, 90], [76, 70], [80, 56]]],
+      [1.6, [[141, 140], [147, 128]]]
+    ];
+    var branches = '', leaves = '', n = 0;
+    function leaf(x, y, a, s) {
+      leaves += '<use href="#euc-leaf" fill="' + greens[(n++) % greens.length] + '" transform="translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ') rotate(' + a.toFixed(0) + ') scale(' + (s * .6).toFixed(2) + ',' + s.toFixed(2) + ')"/>';
+    }
+    function norm(a) { while (a > 180) a -= 360; while (a < -180) a += 360; return a; }
+    stems.forEach(function (st, si) {
+      var w = st[0], p = st[1], d = 'M' + p[0][0] + ' ' + p[0][1];
+      for (var i = 1; i < p.length - 1; i++) d += ' Q' + p[i][0] + ' ' + p[i][1] + ' ' + ((p[i][0] + p[i + 1][0]) / 2) + ' ' + ((p[i][1] + p[i + 1][1]) / 2);
+      d += ' L' + p[p.length - 1][0] + ' ' + p[p.length - 1][1];
+      branches += '<path d="' + d + '" stroke="#7a4f3c" stroke-width="' + w + '"/>';
+      if (w >= 4) branches += '<path d="' + d + '" stroke="#a9765c" stroke-width="' + (w * .3).toFixed(1) + '" transform="translate(-1,-1.2)"/>';
+      // leaves along the stem, alternating sides
+      var side = si % 2 ? 1 : -1, gap = w >= 4 ? 26 : 20, next = 10;
+      for (var k = 1, run = 0; k < p.length; k++) {
+        var dx = p[k][0] - p[k - 1][0], dy = p[k][1] - p[k - 1][1], len = Math.sqrt(dx * dx + dy * dy), dir = Math.atan2(-dx, dy) * 180 / Math.PI;
+        while (next <= run + len) {
+          var t = (next - run) / len, a = norm(dir + side * 60) * .55;
+          leaf(p[k - 1][0] + dx * t, p[k - 1][1] + dy * t, a, 1.1 + ((n * 7) % 5) * .08);
+          side = -side; next += gap;
+        }
+        run += len;
       }
+      // a few leaves cover the tip, so no cut end shows
+      var e = p[p.length - 1], f = p[p.length - 2], tip = Math.atan2(-(e[0] - f[0]), e[1] - f[1]) * 180 / Math.PI;
+      leaf(e[0], e[1], norm(tip) * .7, 1.3); leaf(e[0], e[1], norm(tip + 35) * .6, 1.1); leaf(e[0], e[1], norm(tip - 35) * .6, 1.1);
     });
-    return '<svg viewBox="0 0 150 240" aria-hidden="true"><defs><symbol id="euc-leaf" overflow="visible"><polygon points="0,0 -7,9 -8,24 0,40"/><polygon points="0,0 7,11 7,26 0,40"/>' +
+    return '<svg viewBox="0 0 150 240" aria-hidden="true" style="overflow:visible"><defs><symbol id="euc-leaf" overflow="visible"><polygon points="0,0 -7,9 -8,24 0,40"/><polygon points="0,0 7,11 7,26 0,40"/>' +
       '<polygon points="0,0 -7,9 -8,24 0,40" fill="#000" opacity=".16"/><polygon points="0,0 7,11 7,26 0,40" fill="#fff" opacity=".2"/></symbol></defs>' +
       '<g fill="none" stroke-linecap="round" stroke-linejoin="round">' +
-      // trunk: up out of the pot, over the edge, and down
-      '<path d="M46 116 C44 96 50 80 62 70 C80 56 104 60 116 80 C126 96 126 112 125 126 C124 140 128 156 132 166" stroke="#7a4f3c" stroke-width="7"/>' +
-      '<path d="M46 116 C44 96 50 80 62 70 C80 56 104 60 116 80 C126 96 126 112 125 126 C124 140 128 156 132 166" stroke="#a9765c" stroke-width="2.2" transform="translate(-1.4,-1)"/>' +
-      // branches
-      '<path d="M56 74 C54 64 56 56 58 50" stroke="#7a4f3c" stroke-width="3.4"/>' +
-      '<path d="M52 82 C44 78 36 72 30 66" stroke="#7a4f3c" stroke-width="3"/>' +
-      '<path d="M88 62 C92 58 96 55 100 50" stroke="#7a4f3c" stroke-width="3"/>' +
-      '<path d="M72 62 C74 54 76 46 78 40" stroke="#7a4f3c" stroke-width="2.6"/>' +
-      '<path d="M120 92 C122 89 123 86 124 84" stroke="#7a4f3c" stroke-width="3"/>' +
-      '<path d="M125 104 C116 105 110 106 104 108" stroke="#7a4f3c" stroke-width="2.8"/>' +
-      '<path d="M125 116 C130 117 135 118 138 120" stroke="#7a4f3c" stroke-width="2.8"/>' +
-      '<path d="M125 134 C120 138 118 141 116 144" stroke="#7a4f3c" stroke-width="2.6"/>' +
-      '<path d="M131 164 C128 170 126 174 124 178" stroke="#7a4f3c" stroke-width="2.2"/></g>' +
-      leaves +
-      // the shallow bonsai pot, sitting on the plank
-      '<polygon points="16,104 82,104 76,120 22,120" fill="#3f6f8f"/><polygon points="49,104 82,104 76,120 49,120" fill="#2f5a77"/>' +
-      '<rect x="13" y="101" width="72" height="5" rx="1.5" fill="#4d82a6"/><ellipse cx="47" cy="102.5" rx="30" ry="2" fill="#6b4a3a" opacity=".55"/></svg>';
+      branches + '</g>' +
+      leaves + '</svg>';
   }
   function shelfRows(skeleton) {
     function row(list) {
@@ -215,7 +232,7 @@
     var body =
       '<div class="page-head"><div><h1>رفّ الكتب</h1><p class="lead">إصدارات «كتب وله». اختر كتاباً لتقرأ رأي الناشر فيه، ثم اكتب رأيك وتتبّعه إلى أقرب مكتبة.</p></div></div>' +
       '<div id="shelf">' + shelfRows(true) + '</div>' +
-      '<div class="search-strip"><p><b>تبحث عن كتاب في مكتبة قريبة منك؟</b><br>تصفّح مكتبات الكويت مرتّبة حسب الحروف الهجائية.</p><a class="btn btn-leaf" href="#/shops">ابحث عن مكتبة ←</a></div>' +
+      '<div class="search-strip mid"><p><b>تبحث عن كتاب في مكتبة قريبة منك؟</b><br>تصفّح مكتبات الكويت مرتّبة حسب الحروف الهجائية.</p><a class="btn btn-leaf" href="#/shops">ابحث عن مكتبة ←</a></div>' +
       '<div class="section-title"><h2 id="articles">من المقالات</h2><a href="#/articles">كل المقالات ←</a></div>' +
       articleCards();
     framed('shelf', 'shelf', null, body);

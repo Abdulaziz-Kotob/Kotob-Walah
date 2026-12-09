@@ -261,6 +261,8 @@ h3 { font-size: 1.15rem; }
 /* search strip on shelf */
 .search-strip { margin-top: 2rem; display: flex; align-items: center; gap: 1.2rem; padding: 1.2rem 1.4rem; border-radius: var(--radius); background: var(--sky); border: 1px solid #b7d0de; flex-wrap: wrap; }
 .search-strip p { margin: 0; flex: 1; min-width: 220px; }
+.search-strip.mid { flex-direction: column; justify-content: center; text-align: center; gap: .8rem; }
+.search-strip.mid p { flex: none; }
 
 /* ---------------- Book page ---------------- */
 .book-hero { display: grid; grid-template-columns: 250px 1fr; gap: 2.2rem; align-items: start; }
