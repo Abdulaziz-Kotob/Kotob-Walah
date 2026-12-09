@@ -68,6 +68,7 @@ img { max-width: 100%; display: block; }
 .mission-label::before, .mission-label::after { content: ''; width: 28px; height: 1px; background: currentColor; opacity: .5; }
 .mission { font-family: var(--serif); font-size: clamp(1.15rem, 2.55vh, 1.5rem); line-height: 1.58; margin: 0; padding: 0; list-style: none; }
 .mission li { opacity: 0; animation: line .7s ease forwards; }
+.mission li.taper { display: none; }
 /* Wide screens: the lines flow side by side across the blue sky */
 @media (min-width: 761px) {
   /* the tree takes the left side: its width grows with the picture (which fills the screen), so center the text in the blue space to its right */
@@ -77,7 +78,12 @@ img { max-width: 100%; display: block; }
   .mission li { display: inline; }
   .mission li::after { content: ' '; }
   /* the closing line (with the Follow button) always sits on its own line at the end */
-  .mission li:last-child { display: block; }
+  .mission li:last-child { display: block; clear: both; white-space: nowrap; }
+  /* two hidden wedges, one on each side, so each line is a little shorter than the one above it */
+  .mission li.taper { display: block; opacity: 1; animation: none; width: var(--taper, 18%); height: var(--taper-h, 12.3em); }
+  .mission li.taper::after { content: none; }
+  .mission li.taper.l { float: left; shape-outside: polygon(0 0, 0 0, 100% 100%, 0 100%); }
+  .mission li.taper.r { float: right; shape-outside: polygon(100% 0, 100% 0, 0 100%, 100% 100%); }
 }
 @keyframes line { from { opacity: 0; transform: translateY(6px); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
 .follow {

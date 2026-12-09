@@ -75,13 +75,50 @@
           '<div class="logo3d" id="logo3d"><img class="logo-still" src="assets/logo-ball.png" alt="" width="748" height="700"></div>' +
           '<div class="wordmark" role="img" aria-label="كتب وله"></div>' +
           '<h1 class="sr" id="mission-title">كتب وله — مهمتي</h1>' +
-          '<ol class="mission">' + lines + '</ol>' +
+          '<ol class="mission"><li class="taper l" aria-hidden="true"></li><li class="taper r" aria-hidden="true"></li>' + lines + '</ol>' +
         '</section>' +
       '</main>';
     window.Logo3D.mount($('#logo3d'));
+    fitTaper();
     // warm up the next page's frame while the reader is reading
     setTimeout(function () { new Image().src = 'assets/frame.svg'; }, 1500);
   }
+
+  // Wide screens: pick how far the two hidden wedges reach in, so the lines get shorter from top to bottom
+  // and the last line (with the Follow button) is the shortest.
+  function fitTaper() {
+    var ol = $('.mission');
+    if (!ol || innerWidth < 761) return;
+    var items = [].slice.call(ol.querySelectorAll('li:not(.taper)')), last = items.pop(), range = document.createRange();
+    function widths() {
+      var rows = [];
+      items.forEach(function (li) {
+        range.selectNodeContents(li);
+        [].forEach.call(range.getClientRects(), function (r) {
+          if (r.width < 2) return;
+          var row = rows.filter(function (x) { return Math.abs(x.top - r.top) < 12; })[0];
+          if (!row) rows.push(row = { top: r.top, l: r.left, r: r.right });
+          row.l = Math.min(row.l, r.left); row.r = Math.max(row.r, r.right);
+        });
+      });
+      rows.sort(function (a, b) { return a.top - b.top; });
+      return rows.map(function (x) { return x.r - x.l; });
+    }
+    range.selectNodeContents(last);
+    var lastW = [].reduce.call(range.getClientRects(), function (m, r) { return Math.max(m, r.right); }, 0) -
+                [].reduce.call(range.getClientRects(), function (m, r) { return Math.min(m, r.left); }, Infinity);
+    for (var t = 26; t >= 0; t -= 1) {
+      ol.style.setProperty('--taper', t + '%');
+      // the wedges stop where the text stops, so the closing line sits right under it at full width
+      for (var k = 0, n = 6; k < 4; k++) { ol.style.setProperty('--taper-h', n * 2.05 + 'em'); var m = widths().length; if (m === n) break; n = m; }
+      var w = widths(), ok = w.length && w[w.length - 1] >= lastW;
+      for (var i = 1; ok && i < w.length; i++) if (w[i] > w[i - 1] + 4) ok = false;
+      if (ok) return;
+    }
+  }
+  var taperTimer;
+  addEventListener('resize', function () { clearTimeout(taperTimer); taperTimer = setTimeout(fitTaper, 150); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitTaper(); });
 
   // ---------- frame for every other page ----------
   var STEPS = [
