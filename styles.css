@@ -194,6 +194,8 @@ h3 { font-size: 1.15rem; }
   transform-origin: bottom center;
 }
 .book.dark { color: #2a2000; }
+/* spine fading from yellow at the top to red at the bottom */
+.book.stripes { background: linear-gradient(100deg, rgba(255,255,255,.2) 0 46%, rgba(0,0,0,.08) 46% 100%), linear-gradient(180deg, #f5c518 0%, #f08a1c 50%, #d62f2f 100%); }
 /* Books with a real cover stand face-out on the shelf */
 .book.face { width: auto; padding: 0; background: none; border-radius: 3px 6px 6px 3px; box-shadow: 0 10px 18px -10px rgba(40,25,10,.55), 0 1px 0 rgba(0,0,0,.25); }
 .book.face::before, .book.face::after { display: none; }

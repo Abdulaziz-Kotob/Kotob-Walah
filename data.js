@@ -18,7 +18,7 @@ window.KW = {
   books: [
     { id: 'b1', title: 'هل تعرفون من هو خالد', author: '', genre: '', color: '#4f7a70', h: 250, w: 72, cover: 'assets/covers/b1.jpg',
       review: ['سيُضاف رأي الناشر في هذا الكتاب قريباً.'] },
-    { id: 'b2', title: 'حمارة القايلة', author: '', genre: '', color: '#7a5a48', h: 232, w: 68, cover: 'assets/covers/b2.jpg',
+    { id: 'b2', title: 'حمارة القايلة', author: '', genre: '', color: '#f08a1c', h: 232, w: 68, dark: true, stripes: true, cover: 'assets/covers/b2.jpg',
       review: ['سيُضاف رأي الناشر في هذا الكتاب قريباً.'] },
     { id: 'b3', title: 'قصتنا', author: '', genre: '', color: '#f2b40c', h: 214, w: 66, dark: true, cover: 'assets/covers/b3.jpg', mark: 'assets/koc.png', // published by Kuwait Oil Company
       review: ['سيُضاف رأي الناشر في هذا الكتاب قريباً.'] },
