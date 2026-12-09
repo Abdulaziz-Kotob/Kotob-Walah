@@ -157,7 +157,7 @@
 
   // ---------- page 2: the bookshelf ----------
   function spine(b) {
-    return '<a class="book' + (b.dark ? ' dark' : '') + (b.stripes ? ' stripes' : '') + '" href="#/book/' + b.id + '" style="--c:' + b.color + ';--h:' + b.h + 'px;--w:' + b.w + 'px">' +
+    return '<a class="book' + (b.dark ? ' dark' : '') + (b.stripes ? ' stripes' : '') + (b.lines ? ' lines' : '') + (b.blue ? ' blue' : '') + (b.taped ? ' taped' : '') + '" href="#/book/' + b.id + '" style="--c:' + b.color + ';--h:' + b.h + 'px;--w:' + b.w + 'px">' +
       '<span class="t">' + esc(b.title) + '</span><img class="mark" src="' + (b.mark || 'assets/logo.png') + '" alt="" aria-hidden="true">' +
       '<span class="tip" role="tooltip"><b>' + esc(b.title) + '</b>' + esc([b.author, b.genre].filter(Boolean).join(' · ')) + '</span></a>';
   }

@@ -196,6 +196,16 @@ h3 { font-size: 1.15rem; }
 .book.dark { color: #2a2000; }
 /* spine fading from yellow at the top to red at the bottom */
 .book.stripes { background: linear-gradient(100deg, rgba(255,255,255,.2) 0 46%, rgba(0,0,0,.08) 46% 100%), linear-gradient(180deg, #f5c518 0%, #f08a1c 50%, #d62f2f 100%); }
+/* spine fading from dark blue at the top to light blue at the bottom */
+.book.blue { background: linear-gradient(100deg, rgba(255,255,255,.2) 0 46%, rgba(0,0,0,.08) 46% 100%), linear-gradient(180deg, #0f2a5e 0%, #2f6fb8 50%, #8ec5ef 100%); }
+/* white spine with several blue and red lines down both sides */
+.book.lines { background: linear-gradient(100deg, rgba(255,255,255,.2) 0 46%, rgba(0,0,0,.07) 46% 100%), repeating-linear-gradient(90deg, #2850a0 0 3px, #fff 3px 5px, #d62f2f 5px 8px, #fff 8px 10px) left / 20px 100% no-repeat, repeating-linear-gradient(270deg, #2850a0 0 3px, #fff 3px 5px, #d62f2f 5px 8px, #fff 8px 10px) right / 20px 100% no-repeat, #fff; }
+/* beige spine with the title on a paper note held by sticky tape */
+.book.taped { background: linear-gradient(100deg, rgba(255,255,255,.2) 0 46%, rgba(0,0,0,.08) 46% 100%), #e6d3ae; }
+.book.taped .t { position: relative; overflow: visible; max-height: 66%; margin-top: 1.4rem; padding: .75rem .45rem; color: #2a2620; border-radius: 1px; transform: rotate(-2deg); background: repeating-linear-gradient(90deg, #fffdf4 0 17px, rgba(90,130,190,.22) 17px 18px), #fffdf4; box-shadow: 0 3px 6px -2px rgba(60,40,20,.35), 0 0 0 1px rgba(0,0,0,.05); }
+.book.taped .t::before, .book.taped .t::after { content: ''; position: absolute; left: 50%; width: 40px; height: 15px; background: rgba(255,255,245,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.4), 0 1px 2px rgba(0,0,0,.12); }
+.book.taped .t::before { top: -8px; transform: translateX(-50%) rotate(-7deg); }
+.book.taped .t::after { bottom: -8px; transform: translateX(-50%) rotate(5deg); }
 /* Books with a real cover stand face-out on the shelf */
 .book.face { width: auto; padding: 0; background: none; border-radius: 3px 6px 6px 3px; box-shadow: 0 10px 18px -10px rgba(40,25,10,.55), 0 1px 0 rgba(0,0,0,.25); }
 .book.face::before, .book.face::after { display: none; }
