@@ -24,9 +24,8 @@ window.Logo3D = (function () {
     stop();
     if (!box) return;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var tries = 0;
-    var go = function () { idle(function () { loadThree().then(function () { if (box.isConnected && !build(box) && ++tries < 3) setTimeout(go, 1500); }).catch(function () { /* keep the turning still logo */ }); }); };
-    go();
+    var go = function () { idle(function () { loadThree().then(function () { if (box.isConnected) build(box); }).catch(function () { /* keep the still logo */ }); }); };
+    if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
   }
 
   function build(box) {
@@ -39,8 +38,7 @@ window.Logo3D = (function () {
     var renderer;
     try {
       renderer = new T.WebGLRenderer({ canvas: canvas, antialias: !small, alpha: true, powerPreference: 'low-power' });
-    } catch (e) { canvas.remove(); return false; }
-    if (!renderer.getContext()) { canvas.remove(); return false; }
+    } catch (e) { canvas.remove(); return; }
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.5 : 2));
     renderer.outputEncoding = T.sRGBEncoding;
     renderer.setClearColor(0x000000, 0);
@@ -120,17 +118,15 @@ window.Logo3D = (function () {
     io.observe(box);
     document.addEventListener('visibilitychange', update);
     addEventListener('resize', size);
-    canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); box.classList.remove('live'); setTimeout(function () { if (box.isConnected) mount(box); }, 1200); });
     update();
 
     inst = {
       destroy: function () {
         running = false; cancelAnimationFrame(raf); io.disconnect();
         document.removeEventListener('visibilitychange', update); removeEventListener('resize', size);
-        geo.dispose(); mat.dispose(); renderer.dispose(); try { renderer.forceContextLoss(); } catch (e) { /* already gone */ } canvas.remove();
+        geo.dispose(); mat.dispose(); renderer.dispose(); canvas.remove();
       }
     };
-    return true;
   }
 
   function stop() { if (inst) { inst.destroy(); inst = null; } }

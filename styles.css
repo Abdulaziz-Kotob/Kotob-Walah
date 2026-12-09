@@ -58,20 +58,6 @@ img { max-width: 100%; display: block; }
 .logo3d canvas { opacity: 0; cursor: grab; touch-action: pan-y; }
 .logo3d.live canvas { opacity: 1; }
 .logo3d.live .logo-still { opacity: 0; }
-/* a solid sun-yellow ball behind the line logo, so the still logo shows clearly when 3D can't run */
-.logo3d::before { content: ''; position: absolute; left: 5.3%; top: 2.5%; width: 88.6%; aspect-ratio: 1 / 1; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #ffe892 0, #f7c93a 38%, #f2b40c 66%, #d99a00 100%); box-shadow: 0 10px 26px -12px rgba(120, 80, 0, .55); transition: opacity .8s ease; }
-.logo3d.live::before { opacity: 0; }
-/* until (or unless) the 3D logo runs, the yellow ball still turns: its squares slide round like a spinning globe */
-.logo3d::after { content: ''; position: absolute; left: 5.3%; top: 2.5%; width: 88.6%; aspect-ratio: 1 / 1; border-radius: 50%; transition: opacity .8s ease;
-  background:
-    radial-gradient(circle at 36% 30%, rgba(255,255,255,.45) 0, rgba(255,255,255,0) 42%, rgba(110,70,0,0) 62%, rgba(110,70,0,.38) 100%),
-    conic-gradient(rgba(150,100,0,.42) 25%, transparent 0 50%, rgba(150,100,0,.42) 0 75%, transparent 0);
-  background-size: 100% 100%, 22px 22px;
-  animation: globe 1.35s linear infinite; }
-@keyframes globe { to { background-position: 0 0, -44px 0; } }
-.logo3d.live::after { opacity: 0; animation: none; }
-.logo3d .logo-still { opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .logo3d::after { animation: none; } }
 .wordmark {
   width: clamp(80px, 9vh, 110px); aspect-ratio: 1124 / 684; margin-top: -.6rem;
   background: #000;
