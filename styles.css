@@ -96,7 +96,7 @@ img { max-width: 100%; display: block; }
   background: linear-gradient(180deg, #b3c6ee 0%, #5a80d0 22%, var(--koc) 48%, #173a7e 52%, #3060b6 78%, #7d9ce0 100%);
   border: 1px solid #142f66;
   box-shadow: 0 6px 16px -6px rgba(10, 40, 80, .6), inset 0 1px 0 rgba(255,255,255,.65), inset 0 -2px 3px rgba(0, 20, 50, .35);
-  animation: heartbeat 1.3s ease-in-out 3.2s infinite;
+  animation: heartbeat 1.6s ease-in-out 3.2s infinite;
   transition: transform .2s, filter .2s;
 }
 .follow::before { content: ''; position: absolute; inset: 1px 6% 52%; z-index: -1; border-radius: 999px; pointer-events: none; background: linear-gradient(180deg, rgba(255,255,255,.45), rgba(255,255,255,0)); }
@@ -104,7 +104,7 @@ img { max-width: 100%; display: block; }
 .follow .arrow { font-family: var(--sans); font-size: .7em; transition: transform .2s; }
 .follow:hover .arrow { transform: translateX(-4px); }
 /* a heartbeat: two quick thumps (lub-dub), then a rest */
-@keyframes heartbeat { 0%, 40%, 100% { transform: scale(1); } 10% { transform: scale(1.1); } 20% { transform: scale(1.02); } 30% { transform: scale(1.08); } }
+@keyframes heartbeat { 0%, 40%, 100% { transform: scale(1); } 10% { transform: scale(1.045); } 20% { transform: scale(1.01); } 30% { transform: scale(1.035); } }
 .follow:hover, .follow:focus-visible { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .follow { animation: none; } }
 .hint { margin-top: .9rem; font-size: .88rem; color: var(--ink-2); }
@@ -129,7 +129,9 @@ img { max-width: 100%; display: block; }
 /* ---------------- Inner pages: eucalyptus frame ---------------- */
 .framed {
   min-height: 100vh; min-height: 100dvh; padding: clamp(14px, 3.2vw, 48px);
-  background: #b9cfc6 url('assets/frame.svg') center / cover fixed no-repeat;
+  /* a black and white chessboard around every page except the home page */
+  --sq: 22px;
+  background: #fff repeating-conic-gradient(#111 0 25%, #fff 0 50%) 0 0 / calc(var(--sq) * 2) calc(var(--sq) * 2) fixed;
 }
 .paper {
   max-width: 1180px; margin: 0 auto; background: var(--paper); border-radius: 20px;
@@ -428,7 +430,7 @@ textarea.input { min-height: 110px; resize: vertical; line-height: 1.7; }
 
 /* ---------------- 13-inch laptops (short screens) ---------------- */
 @media (min-width: 761px) and (max-height: 800px) {
-  .framed { padding: 14px 22px; }
+  .framed { padding: 14px 22px; --sq: 14px; }
   .topbar { padding: .4rem 1.4rem; }
   .brand img { width: 100px; height: 121px; }
   .trail { padding: .5rem 1.4rem; }

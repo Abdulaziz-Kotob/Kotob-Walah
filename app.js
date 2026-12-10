@@ -81,7 +81,6 @@
     window.Logo3D.mount($('#logo3d'));
     fitTaper();
     // warm up the next page's frame while the reader is reading
-    setTimeout(function () { new Image().src = 'assets/frame.svg'; }, 1500);
   }
 
   // Wide screens: pick how far the two hidden wedges reach in, so the lines get shorter from top to bottom
