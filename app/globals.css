@@ -23,8 +23,8 @@
   --bad: #a3402c;
   --bad-bg: #f8e3dd;
   --radius: 14px;
-  --serif: 'Amiri', 'Times New Roman', serif;
-  --sans: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+  --serif: var(--font-amiri), 'Times New Roman', serif;
+  --sans: var(--font-plex), 'Segoe UI', Tahoma, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -61,7 +61,7 @@ img { max-width: 100%; display: block; }
 .wordmark {
   width: clamp(80px, 9vh, 110px); aspect-ratio: 1124 / 684; margin-top: -.6rem;
   background: #000;
-  -webkit-mask: url('assets/wordmark.png') center / contain no-repeat; mask: url('assets/wordmark.png') center / contain no-repeat;
+  -webkit-mask: url('/assets/wordmark.png') center / contain no-repeat; mask: url('/assets/wordmark.png') center / contain no-repeat;
   transition: opacity .6s;
 }
 .mission-label { font-size: .85rem; letter-spacing: .02em; color: var(--ink-2); margin: .4rem 0 .2rem; display: flex; align-items: center; gap: .5rem; }
@@ -129,7 +129,7 @@ img { max-width: 100%; display: block; }
 /* ---------------- Inner pages: eucalyptus frame ---------------- */
 .framed {
   min-height: 100vh; min-height: 100dvh; padding: clamp(14px, 3.2vw, 48px);
-  background: #b9cfc6 url('assets/frame.svg') center / cover fixed no-repeat;
+  background: #b9cfc6 url('/assets/frame.svg') center / cover fixed no-repeat;
 }
 .paper {
   max-width: 1180px; margin: 0 auto; background: var(--paper); border-radius: 20px;
@@ -441,3 +441,25 @@ textarea.input { min-height: 110px; resize: vertical; line-height: 1.7; }
   .plank { margin-bottom: 1rem; }
   .book-hero { grid-template-columns: 220px 1fr; gap: 1.7rem; }
 }
+/* ---------------- Reader accounts ---------------- */
+.auth { max-width: 440px; margin: 1rem auto; }
+.auth .form-card { position: static; }
+.auth h1 { font-size: 1.7rem; }
+.auth h1:focus { outline: none; }
+.auth .lead { margin-bottom: 1.2rem; }
+.auth .wide { width: 100%; }
+.auth-msg { background: var(--bad-bg); color: var(--bad); border-radius: 10px; padding: .65rem .85rem; margin-bottom: 1rem; font-size: .92rem; }
+.auth .help { font-size: .82rem; color: var(--ink-2); margin: .35rem 0 0; }
+.auth .success .help { margin: 0 0 1.2rem; }
+.auth .field.invalid .help { display: none; }
+.auth .success { padding: 1.6rem 1.4rem; }
+.pass { position: relative; }
+.pass .input { padding-right: 4.8rem; }
+.pass .show { position: absolute; right: .3rem; top: 50%; transform: translateY(-50%); border: 0; background: none; cursor: pointer; color: var(--leaf-2); font-size: .88rem; font-weight: 500; padding: .45rem .6rem; border-radius: 8px; }
+.pass .show:hover { background: var(--paper-2); }
+.forgot { margin: -.3rem 0 1.1rem; font-size: .92rem; }
+.auth .alt, .skip-auth { text-align: center; margin: 1rem 0 0; font-size: .95rem; }
+.skip-auth { border-top: 1px solid var(--line); padding-top: 1rem; }
+.auth a:not(.btn) { color: var(--leaf-1); font-weight: 500; }
+.nav-out { border: 0; background: none; cursor: pointer; padding: .45rem .9rem; border-radius: 999px; font-size: .95rem; color: var(--ink-2); }
+.nav-out:hover { background: var(--paper-2); color: var(--ink); }

@@ -1,24 +1,23 @@
-# كتب وله — Kutub Wala
+# كتب وله — Kotob Walah
 
-Static website for the Kutub Wala publishing house: its releases, the publisher's note on each book, reader reviews, and where to find each book in Kuwait's libraries.
+Website for the Kotob Walah publishing house: its books, the publisher's note on each one, reader reviews, and where to find each book in Kuwait's bookshops. Arabic, right to left. Live at https://kotob-walah.vercel.app
 
-## Structure
+Built with Next.js. Reader accounts (email and password) use Supabase Auth.
 
 ```
-index.html      Entry point (Arabic, RTL)
-styles.css      All styles
-data.js         Book and site data
-logo3d.js       Animated 3D logo
-app.js          Rendering and routing
-assets/         Logos, backgrounds, frame, book covers
+app/            Pages and global styles
+components/     Page parts, sign-in forms, drawings
+lib/data.ts     Books, articles, bookshops and the home page text
+lib/reader.ts   Reviews and reader details, kept in the reader's own browser
+lib/logo3d.js   The turning 3D logo
+public/assets/  Logos, backgrounds, book covers
 ```
 
-## Running locally
-
-No build step. Serve the folder with any static server, for example:
+## Running it
 
 ```sh
-python3 -m http.server 8000
+npm install
+npm run dev
 ```
 
-then open http://localhost:8000.
+Then open http://localhost:3000.

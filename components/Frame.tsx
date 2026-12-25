@@ -1,0 +1,77 @@
+'use client';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { ar } from '@/lib/data';
+import { supabase, useAuth } from './Auth';
+import { toast } from './Toast';
+import Bird from './Bird';
+
+export type Step = 'shelf' | 'book' | 'find';
+type Section = 'shelf' | 'articles' | 'shops';
+
+const STEPS = [
+  { k: 'mission', label: 'الرسالة' },
+  { k: 'shelf', label: 'اختر كتاباً' },
+  { k: 'book', label: 'رأي الناشر' },
+  { k: 'review', label: 'مراجعتك' },
+  { k: 'find', label: 'تتبّع الكتاب' },
+];
+const NAV: { k: Section; href: string; label: string; cls?: string }[] = [
+  { k: 'shelf', href: '/shelf', label: 'رفّ الكتب' },
+  { k: 'articles', href: '/articles', label: 'المقالات' },
+  { k: 'shops', href: '/shops', label: 'ابحث عن مكتبة', cls: 'search-link' },
+];
+
+function stepHref(k: string, bookId?: string) {
+  if (k === 'mission') return '/';
+  if (k === 'shelf') return '/shelf';
+  if (!bookId) return null;
+  return k === 'find' ? `/find/${bookId}` : `/book/${bookId}${k === 'review' ? '?write=1' : ''}`;
+}
+
+/** Where the reader is on the journey. */
+function Trail({ now, bookId }: { now: Step; bookId?: string }) {
+  const idx = STEPS.findIndex((s) => s.k === now);
+  return (
+    <ol className="trail" aria-label="مسارك في الموقع">
+      {STEPS.map((s, i) => {
+        const href = stepHref(s.k, bookId);
+        return (
+          <li key={s.k} className={i < idx ? 'done' : i === idx ? 'now' : ''}>
+            {i === idx ? <Bird className="bird" /> : <span className="dot">{i < idx ? '✓' : ar(i + 1)}</span>}
+            {href && i !== idx ? <Link href={href}>{s.label}</Link> : <span aria-current={i === idx ? 'step' : undefined}>{s.label}</span>}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function Account() {
+  const { user } = useAuth();
+  const router = useRouter();
+  if (!user) return <Link href="/login">تسجيل الدخول</Link>;
+  async function out() { await supabase().auth.signOut({ scope: 'local' }); router.push('/'); toast('سجّلت الخروج'); }
+  return <button type="button" className="nav-out" title={user.email} onClick={out}>تسجيل الخروج</button>;
+}
+
+/** The paper sheet, header and footer around every page but the home page. */
+export default function Frame({ section, step, bookId, children }: { section?: Section; step?: Step; bookId?: string; children: React.ReactNode }) {
+  return (
+    <div className="framed view"><div className="paper">
+      <header className="topbar">
+        <Link className="brand" href="/" aria-label="كتب وله: العودة إلى الرسالة"><img src="/assets/logo-2d.svg" alt="" width={124} height={150} /></Link>
+        <nav className="nav" aria-label="الأقسام">
+          {NAV.map((n) => <Link key={n.k} href={n.href} className={n.cls} aria-current={section === n.k ? 'page' : undefined}>{n.label}</Link>)}
+          <Account />
+        </nav>
+      </header>
+      {step && <Trail now={step} bookId={bookId} />}
+      <main id="main" className="page">{children}</main>
+      <footer className="foot">
+        <span>الكتب والمكتبات والمراجعات هنا أمثلة تجريبية للعرض. الحساب اختياري.</span>
+        <span>حالات التصميم: <Link href="/shelf?state=loading">تحميل</Link> · <Link href="/find/b3?gov=4">لا نتائج</Link> · <Link href="/find/b1?state=error">خطأ</Link></span>
+      </footer>
+    </div></div>
+  );
+}

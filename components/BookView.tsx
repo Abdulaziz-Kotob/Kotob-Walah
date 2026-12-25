@@ -1,0 +1,48 @@
+'use client';
+import { Suspense, useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import KW, { ar, type Book } from '@/lib/data';
+import { useReviews } from '@/lib/reader';
+import Frame from './Frame';
+import { focusForm, ReviewForm, ReviewList } from './Reviews';
+
+/** /book/b1?write=1 goes straight to the form. */
+function OpenForm() {
+  const write = useSearchParams().has('write');
+  useEffect(() => { if (!write) return; const t = setTimeout(focusForm, 50); return () => clearTimeout(t); }, [write]);
+  return null;
+}
+
+export default function BookView({ book: b }: { book: Book }) {
+  const [reviewed, setReviewed] = useState(false);
+  const count = useReviews(b.id).length;
+  const facts = [b.author, b.genre, b.pages && `${ar(b.pages)} صفحة`, b.year && ar(b.year)].filter(Boolean);
+  return (
+    <Frame section="shelf" step={reviewed ? 'find' : 'book'} bookId={b.id}>
+      <Suspense><OpenForm /></Suspense>
+      <Link className="back" href="/shelf">→ رجوع إلى الرف</Link>
+      <section className="book-hero">
+        {b.cover ? <img className="cover-img" src={b.cover} alt={`غلاف ${b.title}`} />
+          : <div className={'cover' + (b.dark ? ' dark' : '')} style={{ '--c': b.color } as React.CSSProperties} aria-hidden="true"><span className="ct">{b.title}</span><span className="ca">{b.author}</span><img className="cl" src="/assets/logo.png" alt="" /></div>}
+        <div>
+          <h1>{b.title}</h1>
+          {b.tagline && <p className="lead">{b.tagline}</p>}
+          {!!facts.length && <ul className="facts">{facts.map((f) => <li key={f}>{f}</li>)}</ul>}
+          <div className="note"><h2>رأي الناشر</h2>{b.review.map((p) => <p key={p}>{p}</p>)}</div>
+          <div className="actions"><Link className="btn btn-sun" href={`/find/${b.id}`}>تتبّع الكتاب في مكتبات الكويت ←</Link><button type="button" className="btn btn-ghost" onClick={focusForm}>اكتب مراجعتك</button></div>
+        </div>
+      </section>
+      <section className="split">
+        <div>
+          <div className="section-title" style={{ marginTop: 0 }}><h2>مراجعات القرّاء</h2><span className="meta">{ar(count)} مراجعة</span></div>
+          <ReviewList id={b.id} empty={`كن أول من يكتب رأيه في «${b.title}». يستغرق ذلك أقل من دقيقة.`} />
+        </div>
+        <ReviewForm id={b.id} stars title="اكتب مراجعتك" onDone={() => setReviewed(true)} thanks={(p) => ({
+          text: `نُشرت مراجعتك على صفحة الكتاب. الخطوة الأخيرة: ابحث عن «${b.title}» في مكتبة قريبة منك.`,
+          cta: <Link className="btn btn-sun" href={`/find/${b.id}?gov=${KW.governorates.indexOf(p.gov)}`}>تتبّع الكتاب في {p.gov} ←</Link>,
+        })} />
+      </section>
+    </Frame>
+  );
+}

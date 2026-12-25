@@ -1,28 +1,40 @@
 // Sample content for the prototype: replace with the real publications, articles and bookshops.
-window.KW = {
+export type Book = {
+  id: string; title: string; author: string; genre: string; color: string; h: number; w: number; review: string[];
+  cover?: string; mark?: string; tagline?: string; pages?: number; year?: number;
+  dark?: boolean; stripes?: boolean; lines?: boolean; blue?: boolean; taped?: boolean;
+};
+export type Article = { id: string; title: string; date: string; mins: number; body: string[] };
+export type Shop = { id: string; name: string; area: string; gov: string; hours: string };
+export type Review = { name?: string; text: string; meta?: string; stars?: number; mine?: boolean };
+
+const KW: {
+  mission: string[]; books: Book[]; articles: Article[]; governorates: string[]; nationalities: string[];
+  ages: string[]; shops: Shop[]; seedReviews: Record<string, Review[]>;
+} = {
   mission: [
     'لا أتذكر كم كنت أبلغ من العمر في ذلك الحين ...',
     'و لا حتى أتذكر من أين اقتنيت ذلك الكتاب ...',
-    'عازف الناي العجيب ... كان ذلك منذ زمن بعيد ...',
+    'عازف ناي هاملن ... كان ذلك منذ زمن بعيد ...',
     'لا أحفظ الكلمات ... و لم أعد أتذكر الرسومات ...',
     'و لكني إلى الآن مأسور ...',
     'لم يُذكر له وصف ... و لم يُرسم له شكل ...',
     'ذلك المكان ... حيث ذهب الأطفال ...',
-    'كانوا يتبعون عازف الناي العجيب ...',
+    'كانوا يتبعون عازف ناي هاملن ...',
     'تبعتهم ... توغلت معهم بعيداً ... و إلى الآن لم أعد من هناك ...',
     'أين أنا؟ ... لعلّي أدلُّك إلى هناك ...',
-    '{FOLLOW} ... أنا ناشر الكتاب العجيب ... هذه هي مهمتي'
+    '{FOLLOW} ... أنا ناشر كتاب الأحمدي ... هذه هي مهمتي'
   ],
 
   // The four current books. Author, genre, year and publisher's review are to be added.
   books: [
-    { id: 'b1', title: 'هل تعرفون من هو خالد', author: '', genre: '', color: '#ffffff', h: 250, w: 72, dark: true, lines: true, cover: 'assets/covers/b1.jpg',
+    { id: 'b1', title: 'هل تعرفون من هو خالد', author: '', genre: '', color: '#ffffff', h: 250, w: 72, dark: true, lines: true, cover: '/assets/covers/b1.jpg',
+      review: ['بمناسبة اليوم العالمي لصحة الأسنان ... كن طبيب نفسك ... فرِّش أسنانك'] },
+    { id: 'b2', title: 'حمارة القايلة', author: '', genre: '', color: '#f08a1c', h: 232, w: 68, dark: true, stripes: true, cover: '/assets/covers/b2.jpg',
       review: ['سيُضاف رأي الناشر في هذا الكتاب قريباً.'] },
-    { id: 'b2', title: 'حمارة القايلة', author: '', genre: '', color: '#f08a1c', h: 232, w: 68, dark: true, stripes: true, cover: 'assets/covers/b2.jpg',
+    { id: 'b3', title: 'قصتنا', author: '', genre: '', color: '#2f6fb8', h: 214, w: 66, blue: true, cover: '/assets/covers/b3.jpg', mark: '/assets/koc.png', // published by Kuwait Oil Company
       review: ['سيُضاف رأي الناشر في هذا الكتاب قريباً.'] },
-    { id: 'b3', title: 'قصتنا', author: '', genre: '', color: '#2f6fb8', h: 214, w: 66, blue: true, cover: 'assets/covers/b3.jpg', mark: 'assets/koc.png', // published by Kuwait Oil Company
-      review: ['سيُضاف رأي الناشر في هذا الكتاب قريباً.'] },
-    { id: 'b4', title: 'مذكرات عوّاشة الفراشة', author: '', genre: '', color: '#e6d3ae', h: 242, w: 74, dark: true, taped: true, cover: 'assets/covers/b4.jpg',
+    { id: 'b4', title: 'مذكرات عوّاشة الفراشة', author: '', genre: '', color: '#e6d3ae', h: 242, w: 74, dark: true, taped: true, cover: '/assets/covers/b4.jpg',
       review: ['سيُضاف رأي الناشر في هذا الكتاب قريباً.'] }
   ],
 
@@ -79,9 +91,18 @@ window.KW = {
   }
 };
 
+export default KW;
+
+export const STOCK = ['غير متوفر حالياً', 'نسخ قليلة', 'متوفر'];
+
 // Stock level of a book in a shop: 2 = available, 1 = few copies, 0 = not available.
-KW.stock = function (shopId, bookId) {
-  var s = parseInt(shopId.slice(1), 10), b = parseInt(bookId.slice(1), 10);
-  var v = (s * 7 + b * 3 + s * b) % 5;
+export function stock(shopId: string, bookId: string) {
+  const s = parseInt(shopId.slice(1), 10), b = parseInt(bookId.slice(1), 10);
+  const v = (s * 7 + b * 3 + s * b) % 5;
   return v >= 3 ? 2 : v === 2 ? 1 : 0;
-};
+}
+
+export const findBook = (id?: string) => KW.books.find((b) => b.id === id);
+
+/** Arabic-Indic digits */
+export const ar = (n: number | string) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]);
