@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from './Auth';
 import Bird from './Bird';
 import { toast } from './Toast';
+import UserDetails from './UserDetails';
 
 type User = { id: string; email: string; created_at: string; confirmed: boolean; last_sign_in_at: string | null; admin: boolean };
 
@@ -19,6 +20,7 @@ export default function Users() {
   const [total, setTotal] = useState(0);
   const [failed, setFailed] = useState(false);
   const [q, setQ] = useState('');
+  const [open, setOpen] = useState('');
 
   const load = useCallback(async () => {
     const { data, error, count } = await supabase().rpc('list_users', {}, { count: 'exact' });
@@ -57,6 +59,7 @@ export default function Users() {
             <div className="who"><h2><bdi>{u.email}</bdi></h2><span>انضم في {day(u.created_at)} · {u.last_sign_in_at ? `آخر دخول ${day(u.last_sign_in_at)}` : 'لم يدخل بعد'}</span></div>
             {u.admin && <span className="badge s2">مدير</span>}
             {!u.confirmed && <span className="badge s1">لم يؤكد بريده</span>}
+            <button type="button" className="text-btn" aria-expanded={open === u.id} aria-label={`تفاصيل ${u.email}`} onClick={() => setOpen(open === u.id ? '' : u.id)}>التفاصيل {open === u.id ? '▴' : '▾'}</button>
             {u.id === me?.id ? <span className="opt">هذا حسابك</span> : (
               <div className="tools">
                 {u.admin ? <button type="button" disabled={busy} aria-label={`أزل إدارة ${u.email}`} onClick={() => demote(u)}>أزل الإدارة</button>
@@ -66,6 +69,7 @@ export default function Users() {
                   </>}
               </div>
             )}
+            {open === u.id && <div className="user-details"><UserDetails id={u.id} day={day} /></div>}
           </li>
         ))}
       </ul>

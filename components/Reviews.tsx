@@ -169,7 +169,7 @@ function Writer({ item, userId, title, onDone, thanks }: FormProps & { userId: s
           <fieldset className={cls('gov')}><legend>مكان السكن (المحافظة)</legend><Chips name="gov" list={KW.governorates} value={who.gov} onPick={(v) => set('gov', v)} /><div className="err">اختر محافظتك؛ سنستخدمها لنقترح أقرب مكتبة.</div></fieldset>
           <div className="field"><label htmlFor="area">المنطقة <span className="opt">(اختياري)</span></label><input className="input" id="area" value={who.area} onChange={(e) => set('area', e.target.value)} placeholder="مثلاً: السالمية" /></div>
         </>}
-      <p className="privacy">يظهر للجميع مع ما كتبته: الاسم الذي اخترته، والجنس، والفئة العمرية، والمحافظة، والتاريخ. لا يظهر بريدك أبداً. الجنسية والمنطقة تبقيان على جهازك.</p>
+      <p className="privacy">يظهر للجميع مع ما كتبته: الاسم الذي اخترته، والجنس، والفئة العمرية، والمحافظة، والتاريخ. بريدك لا يظهر للقرّاء، وتراه إدارة الموقع فقط. الجنسية والمنطقة تبقيان على جهازك.</p>
       <div className="auth-msg" role="alert" hidden={!error}>{error}</div>
       <div className="form-actions"><button type="button" className="btn btn-ghost" onClick={() => setStep(1)}>→ السابق</button>
         <button className="btn btn-sun" type="submit" disabled={busy}>{busy ? 'جارٍ النشر…' : withStars ? 'انشر مراجعتي' : 'انشر تعليقي'}</button></div>
