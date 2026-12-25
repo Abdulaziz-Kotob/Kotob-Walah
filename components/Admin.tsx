@@ -9,6 +9,7 @@ import { useAuth } from './Auth';
 import Bird from './Bird';
 import Frame from './Frame';
 import { toast } from './Toast';
+import Users from './Users';
 
 type Draft = Omit<Book, 'id' | 'h' | 'w' | 'mark'> & { id?: string };
 const COVERS = `${SUPABASE_URL}/storage/v1/object/public/covers/`;
@@ -40,6 +41,7 @@ async function publish() {
 
 export default function Admin() {
   const { user, ready, admin } = useAuth();
+  const [tab, setTab] = useState<'books' | 'users'>('books');
   if (!ready || (user && admin === null)) return <Frame><div className="loading"><Bird className="hop" style={{ width: 70, height: 46 }} /><span>لحظة…</span></div></Frame>;
   if (!admin) return (
     <Frame><div className="state" style={{ margin: '2rem auto', maxWidth: 520 }}><Bird /><h1 style={{ fontSize: '1.6rem' }}>هذه الصفحة للإدارة</h1>
@@ -47,7 +49,16 @@ export default function Admin() {
         : <><p>سجّل الدخول بحساب الإدارة.</p><Link className="btn btn-sun" href="/login?next=/admin">سجّل الدخول</Link></>}
     </div></Frame>
   );
-  return <Frame><Books /></Frame>;
+  return (
+    <Frame>
+      <nav className="admin-tabs" aria-label="أقسام الإدارة">
+        {([['books', 'الكتب'], ['users', 'المستخدمون']] as const).map(([k, label]) => <button key={k} type="button" aria-current={tab === k ? 'page' : undefined} onClick={() => setTab(k)}>{label}</button>)}
+      </nav>
+      {/* kept in place so a half-written book survives a look at the users */}
+      <div hidden={tab !== 'books'}><Books /></div>
+      {tab === 'users' && <Users />}
+    </Frame>
+  );
 }
 
 function Books() {

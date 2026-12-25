@@ -465,6 +465,11 @@ textarea.input { min-height: 110px; resize: vertical; line-height: 1.7; }
 .nav-out:hover { background: var(--paper-2); color: var(--ink); }
 
 /* ---------------- Admin ---------------- */
+.admin-tabs { display: flex; gap: .4rem; margin-bottom: 1.4rem; border-bottom: 1px solid var(--line); }
+.admin-tabs button { border: 0; background: none; cursor: pointer; padding: .6rem 1rem; color: var(--ink-2); border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.admin-tabs button:hover { color: var(--ink); }
+.admin-tabs button[aria-current] { color: var(--ink); font-weight: 600; border-color: var(--sun); }
+.admin-list bdi { overflow-wrap: anywhere; font-family: var(--sans); font-size: 1rem; }
 .admin-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
 .admin-list li { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: .7rem 1rem; }
 .admin-list img, .admin-list .no-cover { width: 52px; height: 66px; object-fit: cover; border-radius: 4px; flex: none; }
