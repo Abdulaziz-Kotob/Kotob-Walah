@@ -48,7 +48,10 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
       setState({ user: s.user, ready: true, linkExpired: s.expired });
       if (s.expired) router.replace('/forgot');
       else if (s.type === 'recovery' && s.user) { setRecovering(true); router.replace('/reset'); }
-      else if (s.type && s.user) { router.replace('/shelf'); toast('تأكد بريدك. أهلاً بك'); }
+      else if (s.type && s.user) {
+        let next: string | null = null;
+        try { next = localStorage.getItem('kw.next'); localStorage.removeItem('kw.next'); } catch { /* storage blocked */ }
+        router.replace(next && /^\/(?!\/)/.test(next) ? next : '/shelf'); toast('تأكد بريدك. أهلاً بك'); }
       const { data } = supabase().auth.onAuthStateChange((_e, session) => setState((x) => ({ ...x, user: session?.user ?? null })));
       off = () => data.subscription.unsubscribe();
     });

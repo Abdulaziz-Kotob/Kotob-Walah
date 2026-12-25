@@ -31,8 +31,14 @@ const ERRORS: Record<string, string> = {
 };
 const message = (e: { code?: string }) => ERRORS[e.code ?? ''] ?? 'تعذّر الاتصال. تأكد من الإنترنت ثم حاول مجدداً.';
 
-// The admin page sends people here with ?next=/admin
-const after = () => new URLSearchParams(location.search).get('next') === '/admin' ? '/admin' : '/shelf';
+// Pages that need an account send people here with ?next=/book/b1. Only our own pages count.
+const next = () => { const n = new URLSearchParams(location.search).get('next') ?? ''; return /^\/(admin|book\/\w+|article\/\w+)$/.test(n) ? n : null; };
+const after = () => next() ?? '/shelf';
+/** Moves between the forms without losing where the reader was going. */
+function Swap({ to, children }: { to: string; children: string }) {
+  const router = useRouter();
+  return <Link href={to} onClick={(e) => { const n = next(); if (n) { e.preventDefault(); router.push(`${to}?next=${encodeURIComponent(n)}`); } }}>{children}</Link>;
+}
 
 let typed = ''; // carry the email from one form to the next
 
@@ -74,7 +80,11 @@ export default function AuthForm({ mode: page }: { mode: Mode }) {
         enter('أهلاً بك');
       } else if (mode === 'signup') {
         const { data, error } = await auth.signUp({ email, password: pass, options: { emailRedirectTo: home } }); if (error) throw error;
-        if (data.session) enter('أُنشئ حسابك'); else setSentTo(email);
+        if (data.session) enter('أُنشئ حسابك'); else {
+          // the confirmation link opens a new tab; Auth.tsx picks this up there
+          try { localStorage.setItem('kw.next', after()); } catch { /* storage blocked */ }
+          setSentTo(email);
+        }
       } else if (mode === 'forgot') {
         const { error } = await auth.resetPasswordForEmail(email, { redirectTo: home }); if (error) throw error;
         setSentTo(email);
@@ -124,8 +134,8 @@ export default function AuthForm({ mode: page }: { mode: Mode }) {
       )}
       {mode === 'login' && <p className="forgot"><Link href="/forgot">نسيت كلمة السر؟</Link></p>}
       <button className="btn btn-sun wide" type="submit" disabled={busy}>{busy ? t.busy : t.button}</button>
-      {mode === 'login' && <p className="alt">ليس لديك حساب؟ <Link href="/signup">أنشئ حساباً</Link></p>}
-      {mode === 'signup' && <p className="alt">لديك حساب؟ <Link href="/login">سجّل الدخول</Link></p>}
+      {mode === 'login' && <p className="alt">ليس لديك حساب؟ <Swap to="/signup">أنشئ حساباً</Swap></p>}
+      {mode === 'signup' && <p className="alt">لديك حساب؟ <Swap to="/login">سجّل الدخول</Swap></p>}
       {mode === 'forgot' && <p className="alt"><Link href="/login">عُد إلى تسجيل الدخول</Link></p>}
       {(mode === 'login' || mode === 'signup') && <p className="skip-auth"><Link href="/shelf">تابع من دون حساب ←</Link></p>}
     </form></div></Frame>

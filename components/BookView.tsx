@@ -16,7 +16,8 @@ function OpenForm() {
 
 export default function BookView({ book: b }: { book: Book }) {
   const [reviewed, setReviewed] = useState(false);
-  const count = useReviews(b.id).length;
+  const { list = [] } = useReviews({ book_id: b.id });
+  const average = list.length ? list.reduce((n, r) => n + (r.stars ?? 0), 0) / list.length : 0;
   const facts = [b.author, b.genre, b.pages && `${ar(b.pages)} صفحة`, b.year && ar(b.year)].filter(Boolean);
   return (
     <Frame section="shelf" step={reviewed ? 'find' : 'book'} bookId={b.id}>
@@ -35,10 +36,10 @@ export default function BookView({ book: b }: { book: Book }) {
       </section>
       <section className="split">
         <div>
-          <div className="section-title" style={{ marginTop: 0 }}><h2>مراجعات القرّاء</h2><span className="meta">{ar(count)} مراجعة</span></div>
-          <ReviewList id={b.id} empty={`كن أول من يكتب رأيه في «${b.title}». يستغرق ذلك أقل من دقيقة.`} />
+          <div className="section-title" style={{ marginTop: 0 }}><h2>مراجعات القرّاء</h2><span className="meta">{!!average && <><b className="average">★ {ar(average.toFixed(1)).replace('.', '٫')}</b> من ٥ · </>}{ar(list.length)} مراجعة</span></div>
+          <ReviewList item={{ book_id: b.id }} empty={`كن أول من يكتب رأيه في «${b.title}». يستغرق ذلك أقل من دقيقة.`} />
         </div>
-        <ReviewForm id={b.id} stars title="اكتب مراجعتك" onDone={() => setReviewed(true)} thanks={(p) => ({
+        <ReviewForm item={{ book_id: b.id }} title="اكتب مراجعتك" onDone={() => setReviewed(true)} thanks={(p) => ({
           text: `نُشرت مراجعتك على صفحة الكتاب. الخطوة الأخيرة: ابحث عن «${b.title}» في مكتبة قريبة منك.`,
           cta: <Link className="btn btn-sun" href={`/find/${b.id}?gov=${KW.governorates.indexOf(p.gov)}`}>تتبّع الكتاب في {p.gov} ←</Link>,
         })} />

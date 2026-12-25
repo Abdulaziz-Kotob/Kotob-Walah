@@ -87,7 +87,7 @@ function Books() {
     setBusy(false);
   }
   async function remove(b: Book) {
-    if (!confirm(`حذف «${b.title}» نهائياً؟ لا يمكن التراجع. لإخفائه مؤقتاً، افتح «تعديل» وألغِ «ظاهر للقرّاء».`)) return;
+    if (!confirm(`حذف «${b.title}» مع كل مراجعاته نهائياً؟ لا يمكن التراجع. لإخفائه مؤقتاً، افتح «تعديل» وألغِ «ظاهر للقرّاء».`)) return;
     setBusy(true);
     const { data, error } = await supabase().from('books').delete().eq('id', b.id).select('id');
     if (error || !data.length) toast('تعذّر الحذف'); else { await dropCover(b.cover); await changed('حُذف الكتاب'); }

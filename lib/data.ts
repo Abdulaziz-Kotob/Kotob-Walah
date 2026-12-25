@@ -8,11 +8,10 @@ export type Book = {
 };
 export type Article = { id: string; title: string; date: string; mins: number; body: string[] };
 export type Shop = { id: string; name: string; area: string; gov: string; hours: string };
-export type Review = { name?: string; text: string; meta?: string; stars?: number; mine?: boolean };
 
 const KW: {
   mission: string[]; articles: Article[]; governorates: string[]; nationalities: string[];
-  ages: string[]; shops: Shop[]; seedReviews: Record<string, Review[]>;
+  ages: string[]; shops: Shop[];
 } = {
   mission: [
     'لا أتذكر كم كنت أبلغ من العمر في ذلك الحين ...',
@@ -71,14 +70,7 @@ const KW: {
     { id: 's13', name: 'تاء الحكاية', area: 'العدان', gov: 'مبارك الكبير', hours: '١٠ ص – ١٠ م' },
     { id: 's14', name: 'فنار الكتب', area: 'أبو حليفة', gov: 'الأحمدي', hours: '٩ ص – ١١ م' },
     { id: 's15', name: 'نون والقلم', area: 'كيفان', gov: 'العاصمة', hours: '١٠ ص – ٩ م' }
-  ],
-
-  // Seed reviews; books with none show the empty state.
-  seedReviews: {
-    a1: [
-      { name: 'قارئ', text: 'أول كتاب أخذني بعيداً كان عن جزيرة. لم أعد منها بعد.', meta: 'ذكر · ١٨–٢٤ · الفروانية' }
-    ]
-  }
+  ]
 };
 
 export default KW;

@@ -1,7 +1,10 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import KW, { ar } from '@/lib/data';
-import { addReview, saveProfile, useProfile, useReviews, type Profile } from '@/lib/reader';
+import { loadReviews, saveProfile, useProfile, useReviews, type Item, type Profile, type Review } from '@/lib/reader';
+import { supabase } from '@/lib/supabase';
+import { useAuth } from './Auth';
 import Bird from './Bird';
 import { toast } from './Toast';
 
@@ -9,24 +12,42 @@ import { toast } from './Toast';
 export function focusForm() {
   const box = document.getElementById('write'); if (!box) return;
   box.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  setTimeout(() => box.querySelector<HTMLElement>('textarea, input')?.focus({ preventScroll: true }), 400);
+  setTimeout(() => box.querySelector<HTMLElement>('textarea, input, a')?.focus({ preventScroll: true }), 400);
 }
 
 function Stars({ n }: { n: number }) {
   return <span className="stars-static" aria-label={`${ar(n)} من ٥`}>{[1, 2, 3, 4, 5].map((i) => i <= n ? '★' : <span key={i} className="off">★</span>)}</span>;
 }
 
-export function ReviewList({ id, empty }: { id: string; empty: string }) {
-  const list = useReviews(id);
+const date = new Intl.DateTimeFormat('ar-KW-u-nu-arab', { dateStyle: 'medium', timeZone: 'Asia/Kuwait' });
+const word = (item: Item) => 'book_id' in item ? 'مراجعة' : 'تعليق';
+
+async function removeReview(item: Item, r: Review, mine: boolean) {
+  if (!confirm(mine ? 'حذف ما كتبته؟ لا يمكن التراجع.' : `حذف ما كتبه «${r.name}»؟ لا يمكن التراجع.`)) return;
+  const { data, error } = await supabase().from('reviews').delete().eq('id', r.id).select('id');
+  await loadReviews(item);
+  toast(error || !data.length ? 'تعذّر الحذف' : 'حُذف');
+}
+
+export function ReviewList({ item, empty }: { item: Item; empty: string }) {
+  const { list, failed } = useReviews(item), { user, admin } = useAuth();
+  if (!list) return failed
+    ? <div className="state error"><Bird /><h3>تعذّر تحميل ما كتبه القرّاء</h3><button type="button" className="btn btn-sun" onClick={() => loadReviews(item)}>حاول مجدداً</button></div>
+    : <div className="loading"><div className="dots"><i /><i /><i /></div></div>;
   return (
     <div className="reviews" id="reviews">
-      {!list.length && <div className="state"><Bird /><h3>لا توجد مراجعات بعد</h3><p>{empty}</p><button type="button" className="btn btn-sun" onClick={focusForm}>اكتب أول مراجعة</button></div>}
-      {list.map((x, i) => (
-        <article key={list.length - i} className={'review' + (x.mine ? ' mine' : '')}>
-          <header><span className="who">{x.name || 'قارئ'}{x.mine && ' (أنت)'}</span>{!!x.stars && <Stars n={x.stars} />}</header>
-          <p>{x.text}</p><span className="meta">{x.meta}</span>
-        </article>
-      ))}
+      {!list.length && <div className="state"><Bird /><h3>{'book_id' in item ? 'لا توجد مراجعات بعد' : 'لا توجد تعليقات بعد'}</h3><p>{empty}</p><button type="button" className="btn btn-sun" onClick={focusForm}>اكتب أول {word(item)}</button></div>}
+      {list.map((x) => {
+        const mine = x.user_id === user?.id;
+        return (
+          <article key={x.id} className={'review' + (mine ? ' mine' : '')}>
+            <header><span className="who">{x.name}{mine && ' (أنت)'}</span>{!!x.stars && <Stars n={x.stars} />}</header>
+            <p>{x.body}</p>
+            <div className="review-foot"><span className="meta">{[x.gender, x.age, x.gov, date.format(new Date(x.created_at))].join(' · ')}</span>
+              {(mine || admin) && <button type="button" className="review-del" aria-label={`احذف ما كتبه ${x.name}`} onClick={() => removeReview(item, x, mine)}>حذف</button>}</div>
+          </article>
+        );
+      })}
     </div>
   );
 }
@@ -38,13 +59,32 @@ function Chips({ name, list, value, onPick }: { name: string; list: string[]; va
 const NOBODY: Profile = { gender: '', age: '', nat: '', gov: '', area: '' };
 const NEEDED = ['gender', 'age', 'nat', 'gov'] as const;
 
-/** The review / comment form: two short steps. */
-export function ReviewForm({ id, stars: withStars, title, onDone, thanks }: {
-  id: string; stars?: boolean; title: string; onDone?: () => void; thanks: (p: Profile) => { text: string; cta: React.ReactNode };
-}) {
+type FormProps = { item: Item; title: string; onDone?: () => void; thanks: (p: Profile) => { text: string; cta: React.ReactNode } };
+
+/** Only signed-in users may write, and each may review a book once. */
+export function ReviewForm(props: FormProps) {
+  const { user, ready } = useAuth();
+  const { item } = props, withStars = 'book_id' in item;
+  if (!ready) return <div id="write" />;
+  if (user) return <Writer key={user.id} {...props} userId={user.id} />;
+  const next = '?next=' + encodeURIComponent('book_id' in item ? `/book/${item.book_id}` : `/article/${item.article_id}`);
+  return (
+    <div id="write"><div className="form-card sign-in-first"><h2>{props.title}</h2>
+      <p>{withStars ? 'سجّل الدخول لتقيّم الكتاب وتكتب رأيك فيه.' : 'سجّل الدخول لتكتب تعليقك.'} القراءة متاحة للجميع من دون حساب.</p>
+      <div className="actions"><Link className="btn btn-sun" href={'/login' + next}>سجّل الدخول</Link><Link className="btn btn-ghost" href={'/signup' + next}>أنشئ حساباً</Link></div>
+    </div></div>
+  );
+}
+
+/** Two short steps: the opinion, then who the reader is. */
+function Writer({ item, userId, title, onDone, thanks }: FormProps & { userId: string }) {
+  const withStars = 'book_id' in item;
+  const mine = useReviews(item).list?.find((r) => r.user_id === userId);
+  const [error, setError] = useState('');
   const saved = useProfile();
   const box = useRef<HTMLDivElement>(null), done = useRef<HTMLDivElement>(null);
-  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [at, setStep] = useState<1 | 2 | 3>(1);
+  const step = at === 3 && withStars && !mine ? 1 : at; // back to the form if they delete their review
   const [stars, setStars] = useState(0), [hover, setHover] = useState(0);
   const [text, setText] = useState(''), [name, setName] = useState('');
   const [draft, setDraft] = useState<Profile | null>(null); // set while the reader edits their details
@@ -63,25 +103,34 @@ export function ReviewForm({ id, stars: withStars, title, onDone, thanks }: {
     const b = [withStars && !stars && 'stars', text.trim().length < 10 && 'text'].filter(Boolean) as string[];
     setBad(b); if (!b.length) setStep(2);
   }
-  function send(e: React.FormEvent) {
+  async function send(e: React.FormEvent) {
     e.preventDefault();
     if (busy) return;
     const b = NEEDED.filter((k) => !who[k]);
     setBad(b); if (b.length) return;
     const me = { ...who, area: who.area.trim() };
-    setBusy(true);
-    setTimeout(() => {
-      saveProfile(me);
-      addReview(id, { mine: true, name: name.trim() || `قارئ${me.gender === 'أنثى' ? 'ة' : ''} من ${me.gov}`, stars, text: text.trim(), meta: [me.gender, me.age, me.gov].join(' · ') + ' · الآن' });
-      setDraft(null); setStep(3); onDone?.();
-      toast(withStars ? 'نُشرت مراجعتك' : 'نُشر تعليقك');
-    }, 700);
+    setBusy(true); setError('');
+    saveProfile(me);
+    const { error } = await supabase().from('reviews').insert({
+      ...item, stars: withStars ? stars : null, body: text.trim(), name: name.trim() || `قارئ${me.gender === 'أنثى' ? 'ة' : ''} من ${me.gov}`,
+      gender: me.gender, age: me.age, gov: me.gov,
+    });
+    if (error) {
+      setError(error.code === 'P0429' ? 'كتبت كثيراً خلال وقت قصير. حاول بعد ساعة.' : error.code === '23505' ? 'لديك مراجعة لهذا الكتاب. احذفها أولاً لتكتب غيرها.' : 'لم يُنشر ما كتبته. تأكد من الإنترنت ومن أنك ما زلت مسجّل الدخول، ثم حاول مجدداً.');
+      setBusy(false); return;
+    }
+    await loadReviews(item);
+    setDraft(null); setBusy(false); setStep(3); onDone?.();
+    toast(withStars ? 'نُشرت مراجعتك' : 'نُشر تعليقك');
   }
 
   if (step === 3) {
     const t = thanks(who);
     return <div id="write"><div className="form-card success" tabIndex={-1} ref={done}><div className="tick" aria-hidden="true">✓</div><h2>شكراً لك!</h2><p>{t.text}</p><div className="actions" style={{ justifyContent: 'center' }}>{t.cta}</div></div></div>;
   }
+  if (withStars && mine && !busy) return (
+    <div id="write"><div className="form-card sign-in-first"><h2>شكراً على مراجعتك</h2><p>لكل قارئ مراجعة واحدة لكل كتاب. لتغييرها، احذفها من القائمة ثم اكتب غيرها.</p></div></div>
+  );
   if (step === 1) return (
     <div id="write" ref={box}><form className="form-card" noValidate onSubmit={next}>
       <h2>{title}</h2>
@@ -101,7 +150,7 @@ export function ReviewForm({ id, stars: withStars, title, onDone, thanks }: {
         <textarea className="input" id="txt" maxLength={600} placeholder="اكتب بحرية، جملة واحدة تكفي…" value={text} onChange={(e) => { setText(e.target.value); ok('text'); }} />
         <div className="err">اكتب ١٠ أحرف على الأقل.</div>
       </div>
-      <div className="field"><label htmlFor="nm">اسمك أو لقبك <span className="opt">(اختياري)</span></label><input className="input" id="nm" value={name} onChange={(e) => setName(e.target.value)} placeholder="مثلاً: قارئة من حولي" autoComplete="nickname" /></div>
+      <div className="field"><label htmlFor="nm">اسمك أو لقبك <span className="opt">(اختياري)</span></label><input className="input" id="nm" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder="مثلاً: قارئة من حولي" autoComplete="nickname" /></div>
       <div className="form-actions"><span /><button className="btn btn-sun" type="submit">التالي: عرّفنا بك ←</button></div>
     </form></div>
   );
@@ -120,7 +169,8 @@ export function ReviewForm({ id, stars: withStars, title, onDone, thanks }: {
           <fieldset className={cls('gov')}><legend>مكان السكن (المحافظة)</legend><Chips name="gov" list={KW.governorates} value={who.gov} onPick={(v) => set('gov', v)} /><div className="err">اختر محافظتك؛ سنستخدمها لنقترح أقرب مكتبة.</div></fieldset>
           <div className="field"><label htmlFor="area">المنطقة <span className="opt">(اختياري)</span></label><input className="input" id="area" value={who.area} onChange={(e) => set('area', e.target.value)} placeholder="مثلاً: السالمية" /></div>
         </>}
-      <p className="privacy">نسألك هذا لنعرف قرّاءنا ونقترح عليك أقرب مكتبة. لا نطلب اسمك الحقيقي ولا بريدك، ولا حاجة إلى حساب.</p>
+      <p className="privacy">يظهر للجميع مع ما كتبته: الاسم الذي اخترته، والجنس، والفئة العمرية، والمحافظة، والتاريخ. لا يظهر بريدك أبداً. الجنسية والمنطقة تبقيان على جهازك.</p>
+      <div className="auth-msg" role="alert" hidden={!error}>{error}</div>
       <div className="form-actions"><button type="button" className="btn btn-ghost" onClick={() => setStep(1)}>→ السابق</button>
         <button className="btn btn-sun" type="submit" disabled={busy}>{busy ? 'جارٍ النشر…' : withStars ? 'انشر مراجعتي' : 'انشر تعليقي'}</button></div>
     </form></div>

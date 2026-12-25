@@ -494,3 +494,12 @@ textarea.input { min-height: 110px; resize: vertical; line-height: 1.7; }
 .spine-now { margin: 0 0 1.2rem; }
 .spine-now .book { cursor: default; pointer-events: none; }
 @media (max-width: 760px) { .admin-form .cols, .admin-form .two { grid-template-columns: 1fr; gap: 0; } }
+
+/* ---------------- Reviews from signed-in readers ---------------- */
+.review p { overflow-wrap: anywhere; white-space: pre-line; }
+.review-foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.review-del { border: 0; background: none; cursor: pointer; color: var(--bad); font-size: .85rem; padding: .45rem .7rem; border-radius: 8px; }
+.review-del:hover { background: var(--bad-bg); }
+.average { color: var(--ink); }
+.sign-in-first p { color: var(--ink-2); margin: .6rem 0 1.1rem; }
+.sign-in-first .actions { margin-top: 0; }

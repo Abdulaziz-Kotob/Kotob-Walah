@@ -22,7 +22,7 @@ export default async function Page({ params }: Props) {
           <span className="meta" style={{ color: 'var(--ink-2)', fontSize: '.9rem' }}>{a.date} · {ar(a.mins)} دقائق قراءة</span><h1>{a.title}</h1>
           {a.body.map((p) => <p key={p}>{p}</p>)}
           <h2 style={{ margin: '2rem 0 1rem' }}>التعليقات</h2>
-          <ReviewList id={a.id} empty="كن أول من يعلّق على هذه المقالة." />
+          <ReviewList item={{ article_id: a.id }} empty="كن أول من يعلّق على هذه المقالة." />
         </article>
         <CommentForm id={a.id} />
       </div>

@@ -39,7 +39,7 @@ export default function Users() {
     () => supabase().rpc('set_admin', { target: u.id, make_admin: true }), 'أصبح مديراً');
   const demote = (u: User) => act(`إزالة صلاحية الإدارة من ${u.email}؟ سيبقى حسابه كقارئ.`,
     () => supabase().rpc('set_admin', { target: u.id, make_admin: false }), 'لم يعد مديراً');
-  const remove = (u: User) => act(`حذف حساب ${u.email} نهائياً؟ لا يمكن التراجع، لكنه يستطيع إنشاء حساب جديد.`,
+  const remove = (u: User) => act(`حذف حساب ${u.email} وكل ما كتبه نهائياً؟ لا يمكن التراجع، لكنه يستطيع إنشاء حساب جديد.`,
     () => supabase().rpc('remove_user', { target: u.id }), 'حُذف الحساب');
 
   if (failed) return <div className="state error"><Bird /><h3>تعذّر تحميل المستخدمين</h3><p>تأكد من الإنترنت ثم حاول مجدداً.</p><button type="button" className="btn btn-sun" onClick={load}>حاول مجدداً</button></div>;
