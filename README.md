@@ -21,3 +21,7 @@ npm run dev
 ```
 
 Then open http://localhost:3000.
+
+## Publishing
+
+Every push to `main` updates the live site automatically through Vercel.
