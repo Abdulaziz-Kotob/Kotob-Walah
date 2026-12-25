@@ -29,5 +29,5 @@ Every push to `main` updates the live site automatically through Vercel.
 
 ## Managing books
 
-Admins add, edit, reorder, hide and delete books, and see who has an account, at `/admin`. Admins are the accounts listed in the `admins` table;
+Admins add, edit, reorder, hide and delete books, manage user accounts and appoint other admins at `/admin`. Admins are the accounts listed in the `admins` table;
 row level security in the database refuses book changes from anyone else.
