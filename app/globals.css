@@ -90,17 +90,17 @@ img { max-width: 100%; display: block; }
   font-family: var(--serif); font-weight: 700; font-size: 1.35em; line-height: 1;
   display: inline-flex; align-items: center; gap: .45em; vertical-align: middle;
   margin: 0 .25em; padding: .38em .9em .48em; border-radius: 999px; border: 0; cursor: pointer; text-decoration: none;
-  --koc: #2850a0;
   position: relative; isolation: isolate;
-  color: #fff; text-shadow: 0 1px 1px rgba(0, 25, 60, .55);
-  background: linear-gradient(180deg, #b3c6ee 0%, #5a80d0 22%, var(--koc) 48%, #173a7e 52%, #3060b6 78%, #7d9ce0 100%);
-  border: 1px solid #142f66;
-  box-shadow: 0 6px 16px -6px rgba(10, 40, 80, .6), inset 0 1px 0 rgba(255,255,255,.65), inset 0 -2px 3px rgba(0, 20, 50, .35);
+  /* vintage black: warm, slightly faded, like an old enamel sign */
+  color: #f3e6c8; text-shadow: 0 1px 1px rgba(0, 0, 0, .6);
+  background: linear-gradient(180deg, #3b342d 0%, #26211d 48%, #1a1613 100%);
+  border: 1px solid #14110e;
+  box-shadow: 0 6px 16px -6px rgba(30, 20, 10, .65), inset 0 0 0 2px #26211d, inset 0 0 0 3px rgba(243, 230, 200, .5);
   animation: heartbeat 1.6s ease-in-out 3.2s infinite;
   transition: transform .2s, filter .2s;
 }
-.follow::before { content: ''; position: absolute; inset: 1px 6% 52%; z-index: -1; border-radius: 999px; pointer-events: none; background: linear-gradient(180deg, rgba(255,255,255,.45), rgba(255,255,255,0)); }
-.follow:hover { filter: brightness(1.12) saturate(1.1); transform: translateY(-2px); }
+.follow::before { content: ''; position: absolute; inset: 4px 6% 54%; z-index: -1; border-radius: 999px; pointer-events: none; background: linear-gradient(180deg, rgba(243,230,200,.14), rgba(243,230,200,0)); }
+.follow:hover { filter: brightness(1.2); transform: translateY(-2px); }
 .follow .arrow { font-family: var(--sans); font-size: .7em; transition: transform .2s; }
 .follow:hover .arrow { transform: translateX(-4px); }
 /* a heartbeat: two quick thumps (lub-dub), then a rest */
