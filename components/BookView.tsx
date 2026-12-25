@@ -29,7 +29,7 @@ export default function BookView({ book: b }: { book: Book }) {
           <h1>{b.title}</h1>
           {b.tagline && <p className="lead">{b.tagline}</p>}
           {!!facts.length && <ul className="facts">{facts.map((f) => <li key={f}>{f}</li>)}</ul>}
-          <div className="note"><h2>رأي الناشر</h2>{b.review.map((p) => <p key={p}>{p}</p>)}</div>
+          <div className="note"><h2>رأي الناشر</h2>{b.review.split('\n').filter((p) => p.trim()).map((p, i) => <p key={i}>{p}</p>)}</div>
           <div className="actions"><Link className="btn btn-sun" href={`/find/${b.id}`}>تتبّع الكتاب في مكتبات الكويت ←</Link><button type="button" className="btn btn-ghost" onClick={focusForm}>اكتب مراجعتك</button></div>
         </div>
       </section>

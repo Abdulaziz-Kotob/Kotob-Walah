@@ -1,14 +1,14 @@
 'use client';
 import { useRef, useState } from 'react';
 import Link from 'next/link';
-import KW, { ar, STOCK, stock, type Shop } from '@/lib/data';
+import KW, { ar, STOCK, stock, type Book, type Shop } from '@/lib/data';
 import Bird from './Bird';
 
 const sorted = [...KW.shops].sort((a, b) => a.name.localeCompare(b.name, 'ar'));
 const firstLetter = (name: string) => name.trim().charAt(0).replace(/[أإآ]/, 'ا');
 
 /** Bookshops in Kuwait, A to Z. */
-export default function Shops() {
+export default function Shops({ books }: { books: Book[] }) {
   const [text, setText] = useState('');
   const input = useRef<HTMLInputElement>(null);
   const q = text.trim();
@@ -30,7 +30,7 @@ export default function Shops() {
       {groups.map(({ l, items }) => (
         <section key={l} className="az-group" id={`letter-${l}`}><h2 className="az-letter">{l}</h2><div className="az-list">
           {items.map((s) => {
-            const have = KW.books.filter((b) => stock(s.id, b.id) > 0);
+            const have = books.filter((b) => stock(s.id, b.id) > 0);
             return (
               <details key={s.id} className="az-shop">
                 <summary><span className="az-name">{s.name}</span><span className="where">{s.area}، {s.gov} · {s.hours}</span><span className="az-more">{ar(have.length)} من كتبنا هنا</span></summary>

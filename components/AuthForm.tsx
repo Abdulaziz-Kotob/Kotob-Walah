@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Frame from './Frame';
-import { supabase, useAuth } from './Auth';
+import { supabase } from '@/lib/supabase';
+import { useAuth } from './Auth';
 import { toast } from './Toast';
 
 type Mode = 'login' | 'signup' | 'forgot' | 'reset';
@@ -30,6 +31,9 @@ const ERRORS: Record<string, string> = {
 };
 const message = (e: { code?: string }) => ERRORS[e.code ?? ''] ?? 'تعذّر الاتصال. تأكد من الإنترنت ثم حاول مجدداً.';
 
+// The admin page sends people here with ?next=/admin
+const after = () => new URLSearchParams(location.search).get('next') === '/admin' ? '/admin' : '/shelf';
+
 let typed = ''; // carry the email from one form to the next
 
 export default function AuthForm({ mode: page }: { mode: Mode }) {
@@ -49,7 +53,7 @@ export default function AuthForm({ mode: page }: { mode: Mode }) {
   const [sentTo, setSentTo] = useState('');
   const emailRef = useRef<HTMLInputElement>(null), passRef = useRef<HTMLInputElement>(null), doneRef = useRef<HTMLHeadingElement>(null);
 
-  useEffect(() => { if (user && !recovering && !busy && (page === 'login' || page === 'signup')) router.replace('/shelf'); }, [user, recovering, busy, page, router]);
+  useEffect(() => { if (user && !recovering && !busy && (page === 'login' || page === 'signup')) router.replace(after()); }, [user, recovering, busy, page, router]);
   useEffect(() => { if (sentTo) doneRef.current?.focus(); }, [sentTo]);
   useEffect(() => { if (emailRef.current && !emailRef.current.value) emailRef.current.value = typed; }, [mode]);
 
@@ -63,7 +67,7 @@ export default function AuthForm({ mode: page }: { mode: Mode }) {
     if (wrong.email || wrong.pass) { (wrong.email ? emailRef : passRef).current?.focus(); return; }
     setBusy(true);
     const auth = supabase().auth, home = location.origin + '/';
-    const enter = (text: string) => { router.push('/shelf'); toast(text); };
+    const enter = (text: string) => { router.push(after()); toast(text); };
     try {
       if (mode === 'login') {
         const { error } = await auth.signInWithPassword({ email, password: pass }); if (error) throw error;

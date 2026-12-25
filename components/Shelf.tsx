@@ -2,23 +2,22 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import KW, { type Book } from '@/lib/data';
+import type { Book } from '@/lib/data';
 import Bird from './Bird';
 import Eucalyptus from './Eucalyptus';
 
 const size = (b: Book) => ({ '--h': b.h + 'px', '--w': b.w + 'px' });
 
-function Spine({ b }: { b: Book }) {
-  const looks = (['dark', 'stripes', 'lines', 'blue', 'taped'] as const).filter((k) => b[k]);
+export function Spine({ b }: { b: Book }) {
   return (
-    <Link className={['book', ...looks].join(' ')} href={`/book/${b.id}`} style={{ '--c': b.color, ...size(b) } as React.CSSProperties}>
+    <Link className={`book ${b.style}${b.dark ? ' dark' : ''}`} href={`/book/${b.id}`} style={{ '--c': b.color, ...size(b) } as React.CSSProperties}>
       <span className="t">{b.title}</span><img className="mark" src={b.mark ?? '/assets/logo.png'} alt="" aria-hidden="true" />
       <span className="tip" role="tooltip"><b>{b.title}</b>{[b.author, b.genre].filter(Boolean).join(' · ')}</span>
     </Link>
   );
 }
 
-export function ShelfRows({ skeleton }: { skeleton?: boolean }) {
+export function ShelfRows({ books, skeleton }: { books: Book[]; skeleton?: boolean }) {
   return (
     <div className={'shelf-wrap' + (skeleton ? ' skeleton' : '')} aria-busy={skeleton || undefined}>
       <p className="shelf-note">
@@ -27,7 +26,7 @@ export function ShelfRows({ skeleton }: { skeleton?: boolean }) {
       </p>
       <div className="shelf-row">
         <Eucalyptus />
-        {KW.books.map((b) => skeleton ? <span key={b.id} className="book" style={size(b) as React.CSSProperties} /> : <Spine key={b.id} b={b} />)}
+        {books.map((b) => skeleton ? <span key={b.id} className="book" style={size(b) as React.CSSProperties} /> : <Spine key={b.id} b={b} />)}
         <span className="perch" aria-hidden="true"><Bird /><span className="prop" /></span>
       </div>
       <div className="plank" aria-hidden="true" />
@@ -35,7 +34,7 @@ export function ShelfRows({ skeleton }: { skeleton?: boolean }) {
   );
 }
 
-export default function Shelf() {
+export default function Shelf({ books }: { books: Book[] }) {
   const forced = useSearchParams().get('state') === 'loading'; // stay in the loading state, for showing the design
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -44,5 +43,5 @@ export default function Shelf() {
     const t = setTimeout(() => { setReady(true); try { sessionStorage.setItem('kw.shelf', '1'); } catch { /* storage blocked */ } }, first ? 900 : 250);
     return () => clearTimeout(t);
   }, []);
-  return <ShelfRows skeleton={forced || !ready} />;
+  return <ShelfRows books={books} skeleton={forced || !ready} />;
 }

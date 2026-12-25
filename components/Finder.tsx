@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import KW, { ar, findBook, STOCK, stock } from '@/lib/data';
+import KW, { ar, STOCK, stock, type Book } from '@/lib/data';
 import { useProfile } from '@/lib/reader';
 import Bird from './Bird';
 import Frame from './Frame';
@@ -9,9 +9,9 @@ import Frame from './Frame';
 type Search = { bookId: string; gov: number; q: string };
 
 /** Trace a book to a bookshop. */
-export default function Finder({ bookId, gov: fromUrl, error }: { bookId: string; gov?: number; error: boolean }) {
+export default function Finder({ books, bookId, gov: fromUrl, error }: { books: Book[]; bookId: string; gov?: number; error: boolean }) {
   const profile = useProfile();
-  const start = findBook(bookId);
+  const start = books.find((b) => b.id === bookId);
   const [book, setBook] = useState(bookId);
   const [picked, setPicked] = useState<number | undefined>(fromUrl);
   const [q, setQ] = useState('');
@@ -39,7 +39,7 @@ export default function Finder({ bookId, gov: fromUrl, error }: { bookId: string
           <div className="field" style={{ margin: 0 }}><label htmlFor="fb">الكتاب</label>
             <select className="input" id="fb" value={book} onChange={(e) => { setBook(e.target.value); search(); }}>
               <option value="">كل المكتبات (بلا كتاب محدد)</option>
-              {KW.books.map((x) => <option key={x.id} value={x.id}>{x.title}{x.author && ` — ${x.author}`}</option>)}
+              {books.map((x) => <option key={x.id} value={x.id}>{x.title}{x.author && ` — ${x.author}`}</option>)}
             </select></div>
           <div className="field" style={{ margin: 0 }}><label htmlFor="fq">اسم المكتبة أو المنطقة <span className="opt">(اختياري)</span></label><input className="input" id="fq" placeholder="مثلاً: السالمية" value={q} onChange={(e) => setQ(e.target.value)} /></div>
           <button className="btn btn-sun" type="submit" style={{ height: 46 }}>ابحث</button>
@@ -53,14 +53,14 @@ export default function Finder({ bookId, gov: fromUrl, error }: { bookId: string
       <div aria-live="polite">
         {shown?.key !== key ? <div className="loading"><Bird className="hop" style={{ width: 70, height: 46 }} /><div className="dots"><i /><i /><i /></div><span>نبحث في رفوف المكتبات…</span></div>
           : !shown.ok ? <div className="state error" style={{ marginTop: '1.4rem' }}><Bird /><h3>تعذّر الوصول إلى المكتبات</h3><p>يبدو أن الاتصال انقطع. تأكد من الإنترنت ثم حاول مجدداً؛ لن تفقد اختياراتك.</p><button type="button" className="btn btn-sun" onClick={() => { setFailing(false); search(); }}>حاول مجدداً</button></div>
-          : <Results s={shown.s} near={profile?.gov} widen={() => { if (gov >= 0) { setPicked(-1); search(); } else { setQ(''); search(''); } }} />}
+          : <Results s={shown.s} b={books.find((b) => b.id === shown.s.bookId)} near={profile?.gov} widen={() => { if (gov >= 0) { setPicked(-1); search(); } else { setQ(''); search(''); } }} />}
       </div>
     </Frame>
   );
 }
 
-function Results({ s, near, widen }: { s: Search; near?: string; widen: () => void }) {
-  const b = findBook(s.bookId), gov = KW.governorates[s.gov], place = gov ?? 'كل الكويت';
+function Results({ s, b, near, widen }: { s: Search; b?: Book; near?: string; widen: () => void }) {
+  const gov = KW.governorates[s.gov], place = gov ?? 'كل الكويت';
   const list = KW.shops.filter((x) => (!gov || x.gov === gov) && (!s.q || `${x.name} ${x.area} ${x.gov}`.includes(s.q)))
     .map((shop) => ({ shop, k: b ? stock(shop.id, b.id) : -1 }));
   if (b) list.sort((x, y) => y.k - x.k);

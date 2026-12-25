@@ -2,7 +2,8 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ar } from '@/lib/data';
-import { supabase, useAuth } from './Auth';
+import { supabase } from '@/lib/supabase';
+import { useAuth } from './Auth';
 import { toast } from './Toast';
 import Bird from './Bird';
 
@@ -48,11 +49,11 @@ function Trail({ now, bookId }: { now: Step; bookId?: string }) {
 }
 
 function Account() {
-  const { user } = useAuth();
+  const { user, admin } = useAuth();
   const router = useRouter();
   if (!user) return <Link href="/login">تسجيل الدخول</Link>;
   async function out() { await supabase().auth.signOut({ scope: 'local' }); router.push('/'); toast('سجّلت الخروج'); }
-  return <button type="button" className="nav-out" title={user.email} onClick={out}>تسجيل الخروج</button>;
+  return <>{admin && <Link href="/admin">الإدارة</Link>}<button type="button" className="nav-out" title={user.email} onClick={out}>تسجيل الخروج</button></>;
 }
 
 /** The paper sheet, header and footer around every page but the home page. */

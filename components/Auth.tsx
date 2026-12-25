@@ -2,20 +2,13 @@
 // Reader accounts: email + password through Supabase Auth.
 import { createContext, useContext, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
+import type { User } from '@supabase/supabase-js';
+import { supabase } from '@/lib/supabase';
 import { toast } from './Toast';
 
-// The publishable key is meant to be public in the browser.
-const SUPABASE_URL = 'https://fpmdscmhvgtjczpfnmuk.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_zUd7QOaVS-i3YK3byhgQgA_CKfd_KYB';
-
-let client: SupabaseClient | undefined;
-export function supabase() {
-  return (client ??= createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { flowType: 'implicit', detectSessionInUrl: true, persistSession: true } }));
-}
-
-type Auth = { user: User | null; ready: boolean; recovering: boolean; linkExpired: boolean; setRecovering: (v: boolean) => void };
-const Context = createContext<Auth>({ user: null, ready: false, recovering: false, linkExpired: false, setRecovering: () => {} });
+/** admin is null until we know. */
+type Auth = { user: User | null; admin: boolean | null; ready: boolean; recovering: boolean; linkExpired: boolean; setRecovering: (v: boolean) => void };
+const Context = createContext<Auth>({ user: null, admin: null, ready: false, recovering: false, linkExpired: false, setRecovering: () => {} });
 export const useAuth = () => useContext(Context);
 
 // An email link comes back as #access_token=…&type=recovery, or #error_code=otp_expired.
@@ -34,6 +27,17 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
   const router = useRouter();
   const [state, setState] = useState({ user: null as User | null, ready: false, linkExpired: false });
   const [recovering, setRecovering] = useState(false);
+  const [adminCheck, setAdminCheck] = useState<{ id: string; yes: boolean } | null>(null);
+  const userId = state.user?.id;
+  const admin = !userId ? (state.ready ? false : null) : adminCheck?.id === userId ? adminCheck.yes : null;
+
+  // This only decides what to show; the database itself refuses changes from anyone else.
+  useEffect(() => {
+    if (!userId) return;
+    let live = true;
+    supabase().from('admins').select('user_id').then(({ data }) => { if (live) setAdminCheck({ id: userId, yes: !!data?.length }); });
+    return () => { live = false; };
+  }, [userId]);
 
   useEffect(() => {
     // Links from the first version of the site looked like /#/book/b1
@@ -51,5 +55,5 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
     return () => { live = false; off(); };
   }, [router]);
 
-  return <Context.Provider value={{ ...state, recovering, setRecovering }}>{children}</Context.Provider>;
+  return <Context.Provider value={{ ...state, admin, recovering, setRecovering }}>{children}</Context.Provider>;
 }

@@ -1,14 +1,16 @@
 import { notFound } from 'next/navigation';
 import BookView from '@/components/BookView';
-import KW, { findBook } from '@/lib/data';
+import { getBooks } from '@/lib/books';
 
 type Props = { params: Promise<{ id: string }> };
 
-export const generateStaticParams = () => KW.books.map(({ id }) => ({ id }));
-export const generateMetadata = async ({ params }: Props) => ({ title: findBook((await params).id)?.title });
+const findBook = async ({ params }: Props) => { const { id } = await params; return (await getBooks()).find((b) => b.id === id); };
 
-export default async function Page({ params }: Props) {
-  const book = findBook((await params).id);
+export const generateStaticParams = async () => (await getBooks()).map(({ id }) => ({ id }));
+export const generateMetadata = async (props: Props) => ({ title: (await findBook(props))?.title });
+
+export default async function Page(props: Props) {
+  const book = await findBook(props);
   if (!book) notFound();
   return <BookView book={book} />;
 }

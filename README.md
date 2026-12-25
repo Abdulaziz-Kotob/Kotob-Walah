@@ -7,7 +7,8 @@ Built with Next.js. Reader accounts (email and password) use Supabase Auth.
 ```
 app/            Pages and global styles
 components/     Page parts, sign-in forms, drawings
-lib/data.ts     Books, articles, bookshops and the home page text
+lib/books.ts    Reads the books from the Supabase database
+lib/data.ts     Articles, bookshops and the home page text
 lib/reader.ts   Reviews and reader details, kept in the reader's own browser
 lib/logo3d.js   The turning 3D logo
 public/assets/  Logos, backgrounds, book covers
@@ -25,3 +26,8 @@ Then open http://localhost:3000.
 ## Publishing
 
 Every push to `main` updates the live site automatically through Vercel.
+
+## Managing books
+
+Admins add, edit, reorder, hide and delete books at `/admin`. Admins are the accounts listed in the `admins` table;
+row level security in the database refuses book changes from anyone else.
