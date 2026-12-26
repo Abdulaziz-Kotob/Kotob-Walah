@@ -58,6 +58,7 @@ function Chips({ name, list, value, onPick }: { name: string; list: string[]; va
 
 const NOBODY: Profile = { gender: '', age: '', nat: '', gov: '', area: '' };
 const NEEDED = ['gender', 'age', 'nat', 'gov'] as const;
+const MISSING: Record<string, string> = { stars: 'عدد النجوم', text: '١٠ أحرف على الأقل في رأيك', gender: 'الجنس', age: 'العمر', nat: 'الجنسية', gov: 'المحافظة' };
 
 type FormProps = { item: Item; title: string; onDone?: () => void; thanks: (p: Profile) => { text: string; cta: React.ReactNode } };
 
@@ -89,25 +90,30 @@ function Writer({ item, userId, title, onDone, thanks }: FormProps & { userId: s
   const [text, setText] = useState(''), [name, setName] = useState('');
   const [draft, setDraft] = useState<Profile | null>(null); // set while the reader edits their details
   const [bad, setBad] = useState<string[]>([]);
+  const [refused, setRefused] = useState(0); // counts presses that could not go on, so every one of them gets an answer
   const [busy, setBusy] = useState(false);
   const who = draft ?? saved ?? NOBODY, editing = !!draft || !saved;
   const cls = (k: string) => 'field' + (bad.includes(k) ? ' invalid' : '');
   const ok = (k: string) => setBad((b) => b.filter((x) => x !== k));
   const set = (k: keyof Profile, v: string) => { setDraft({ ...who, [k]: v }); ok(k); };
 
-  useEffect(() => { if (bad.length) box.current?.querySelector('.invalid')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, [bad.length]);
+  useEffect(() => {
+    const field = refused ? box.current?.querySelector('.invalid') : null;
+    field?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    field?.querySelector<HTMLElement>('input, textarea, select')?.focus({ preventScroll: true });
+  }, [refused]);
   useEffect(() => { if (step === 3) done.current?.focus(); }, [step]);
 
   function next(e: React.FormEvent) {
     e.preventDefault();
     const b = [withStars && !stars && 'stars', text.trim().length < 10 && 'text'].filter(Boolean) as string[];
-    setBad(b); if (!b.length) setStep(2);
+    setBad(b); if (b.length) setRefused((n) => n + 1); else setStep(2);
   }
   async function send(e: React.FormEvent) {
     e.preventDefault();
     if (busy) return;
     const b = NEEDED.filter((k) => !who[k]);
-    setBad(b); if (b.length) return;
+    setBad(b); if (b.length) { setRefused((n) => n + 1); return; }
     const me = { ...who, area: who.area.trim() };
     setBusy(true); setError('');
     saveProfile(me);
@@ -123,6 +129,8 @@ function Writer({ item, userId, title, onDone, thanks }: FormProps & { userId: s
     setDraft(null); setBusy(false); setStep(3); onDone?.();
     toast(withStars ? 'نُشرت مراجعتك' : 'نُشر تعليقك');
   }
+
+  const left = <div className="auth-msg" role="alert" hidden={!bad.length}>بقي: {bad.map((k) => MISSING[k]).join('، ')}.</div>;
 
   if (step === 3) {
     const t = thanks(who);
@@ -146,11 +154,12 @@ function Writer({ item, userId, title, onDone, thanks }: FormProps & { userId: s
         </fieldset>
       )}
       <div className={cls('text')}>
-        <label htmlFor="txt">{withStars ? 'ماذا تقول عن الكتاب؟' : 'تعليقك'} <span className="count">{ar(text.length)} / ٦٠٠</span></label>
+        <label htmlFor="txt">{withStars ? 'ماذا تقول عن الكتاب؟' : 'تعليقك'} <span className="opt">(١٠ أحرف على الأقل)</span> <span className="count">{ar(text.length)} / ٦٠٠</span></label>
         <textarea className="input" id="txt" maxLength={600} placeholder="اكتب بحرية، جملة واحدة تكفي…" value={text} onChange={(e) => { setText(e.target.value); ok('text'); }} />
         <div className="err">اكتب ١٠ أحرف على الأقل.</div>
       </div>
       <div className="field"><label htmlFor="nm">اسمك أو لقبك <span className="opt">(اختياري)</span></label><input className="input" id="nm" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder="مثلاً: قارئة من حولي" autoComplete="nickname" /></div>
+      {left}
       <div className="form-actions"><span /><button className="btn btn-sun" type="submit">التالي: عرّفنا بك ←</button></div>
     </form></div>
   );
@@ -170,8 +179,9 @@ function Writer({ item, userId, title, onDone, thanks }: FormProps & { userId: s
           <div className="field"><label htmlFor="area">المنطقة <span className="opt">(اختياري)</span></label><input className="input" id="area" value={who.area} onChange={(e) => set('area', e.target.value)} placeholder="مثلاً: السالمية" /></div>
         </>}
       <p className="privacy">يظهر للجميع مع ما كتبته: الاسم الذي اخترته، والجنس، والفئة العمرية، والمحافظة، والتاريخ. بريدك لا يظهر للقرّاء، وتراه إدارة الموقع فقط. الجنسية والمنطقة تبقيان على جهازك.</p>
+      {left}
       <div className="auth-msg" role="alert" hidden={!error}>{error}</div>
-      <div className="form-actions"><button type="button" className="btn btn-ghost" onClick={() => setStep(1)}>→ السابق</button>
+      <div className="form-actions"><button type="button" className="btn btn-ghost" onClick={() => { setBad([]); setStep(1); }}>→ السابق</button>
         <button className="btn btn-sun" type="submit" disabled={busy}>{busy ? 'جارٍ النشر…' : withStars ? 'انشر مراجعتي' : 'انشر تعليقي'}</button></div>
     </form></div>
   );
