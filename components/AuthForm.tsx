@@ -29,7 +29,12 @@ const ERRORS: Record<string, string> = {
   over_request_rate_limit: 'محاولات كثيرة. انتظر قليلاً ثم حاول مجدداً.',
   session_not_found: 'انتهت صلاحية الجلسة. اطلب رابطاً جديداً.',
 };
-const message = (e: { code?: string }) => ERRORS[e.code ?? ''] ?? 'تعذّر الاتصال. تأكد من الإنترنت ثم حاول مجدداً.';
+// A status means the server answered, so the reader's own connection is fine.
+// Supabase drops the code on a 500 but keeps the text: "Error sending confirmation email".
+const message = (e: { code?: string; status?: number; message?: string }) => ERRORS[e.code ?? '']
+  ?? (!e.status ? 'تعذّر الاتصال. تأكد من الإنترنت ثم حاول مجدداً.'
+    : /sending .*mail/i.test(e.message ?? '') ? 'تعذّر إرسال رسالة البريد بسبب عطل مؤقت من جهتنا. حاول مجدداً لاحقاً.'
+    : 'حدث عطل مؤقت من جهتنا. حاول مجدداً لاحقاً.');
 
 // Pages that need an account send people here with ?next=/book/b1. Only our own pages count.
 const next = () => { const n = new URLSearchParams(location.search).get('next') ?? ''; return /^\/(admin|book\/\w+|article\/\w+)$/.test(n) ? n : null; };
@@ -92,7 +97,7 @@ export default function AuthForm({ mode: page }: { mode: Mode }) {
         const { error } = await auth.updateUser({ password: pass }); if (error) throw error;
         setRecovering(false); enter('حُفظت كلمة السر الجديدة');
       }
-    } catch (err) { setError(message(err as { code?: string })); setBusy(false); }
+    } catch (err) { setError(message(err as { code?: string; status?: number; message?: string })); setBusy(false); }
   }
 
   if (sentTo) return (
