@@ -117,6 +117,8 @@ img { max-width: 100%; display: block; }
 .scene img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .hero { position: relative; z-index: 1; }
 .scene .tree, .scene .leaves { transform-origin: 2.3% 92%; animation: sway 7s ease-in-out infinite alternate; }
+/* these layers are drawn a little wider than the screen, so their cut edges stay out of sight while they turn */
+.scene .tree, .scene .leaves { inset: 0 auto 0 -2.5vh; width: calc(100% + 5vh); max-width: none; }
 .scene .leaves { animation-name: sway-leaves; animation-duration: 5.3s; animation-delay: -1.2s; }
 .scene .fl { transform-origin: 50% 98%; animation: bend 3.4s ease-in-out infinite alternate; }
 .scene .fl1 { animation-duration: 4.1s; animation-delay: -1.3s; }
