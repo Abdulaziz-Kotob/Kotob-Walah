@@ -1,6 +1,6 @@
 # كتب وله — Kotob Walah
 
-Website for the Kotob Walah publishing house: its books, the publisher's note on each one, reader reviews, and where to find each book in Kuwait's bookshops. Arabic, right to left. Live at https://kotob-walah.vercel.app
+Website for the Kotob Walah publishing house: its books, the publisher's note on each one, reader reviews, and where to find each book in Kuwait's bookshops. Arabic, right to left. Live at https://kotob-walah.com
 
 Built with Next.js. Reader accounts (email and password) use Supabase Auth.
 

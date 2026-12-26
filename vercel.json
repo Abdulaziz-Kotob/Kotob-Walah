@@ -1,1 +1,11 @@
-{ "framework": "nextjs" }
+{
+  "framework": "nextjs",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "kotob-walah.vercel.app" }],
+      "destination": "https://kotob-walah.com/:path*",
+      "permanent": true
+    }
+  ]
+}
