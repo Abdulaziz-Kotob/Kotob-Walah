@@ -14,8 +14,9 @@ export default async function Page() {
     <Frame section="shelf" step="shelf">
       <div className="page-head"><div><h1>رفّ الكتب</h1><p className="lead">إصدارات «كتب وله». اختر كتاباً لتقرأ رأي الناشر فيه، ثم اكتب رأيك وتتبّعه إلى أقرب مكتبة.</p></div>
         <div className="head-actions">
-          <a className="btn btn-ghost insta" href="https://www.instagram.com/kotob_walah/" target="_blank" rel="noopener noreferrer" aria-label="حساب كتب وله على إنستغرام (يفتح في نافذة جديدة)" title="إنستغرام: Kotob_Walah">
+          <a className="btn btn-ghost insta" href="https://www.instagram.com/kotob_walah/" target="_blank" rel="noopener noreferrer" aria-label="Kotob_Walah إنستغرام (يفتح في نافذة جديدة)">
             <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2" /><circle cx="12" cy="12" r="4.2" /><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor" stroke="none" /></svg>
+            <span className="insta-name"><b dir="ltr">Kotob_Walah</b><span>إنستغرام</span></span>
           </a>
           <Link className="btn btn-sun" href="/write">✨ اكتب قصتك</Link>
         </div></div>
