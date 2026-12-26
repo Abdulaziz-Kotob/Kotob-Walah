@@ -97,14 +97,17 @@ img { max-width: 100%; display: block; }
   animation: heartbeat 1.6s ease-in-out 3.2s infinite;
   transition: transform .2s, filter .2s;
 }
-.follow::before { content: ''; position: absolute; inset: -12.1% -6% -22.1%; z-index: -1; pointer-events: none; background: url('/assets/follow-paper.webp') center / 100% 100% no-repeat; }
+.follow::before, .follow::after { content: ''; position: absolute; inset: -12.1% -6% -22.1%; z-index: -1; pointer-events: none; background: url('/assets/follow-paper.webp') center / 100% 100% no-repeat; }
+/* the same sheet lifted off the page: its folds catch the light from the other side and its shadow falls further; it fades in with every beat */
+.follow::after { background-image: url('/assets/follow-paper-lift.webp'); opacity: 0; animation: lift 1.6s ease-in-out 3.2s infinite; }
 .follow:hover { filter: brightness(1.2); transform: translateY(-2px); }
 .follow .arrow { font-family: var(--sans); font-size: .7em; transition: transform .2s; }
 .follow:hover .arrow { transform: translateX(-4px); }
 /* a heartbeat: two quick thumps (lub-dub), then a rest */
 @keyframes heartbeat { 0%, 40%, 100% { transform: scale(1); } 10% { transform: scale(1.045); } 20% { transform: scale(1.01); } 30% { transform: scale(1.035); } }
-.follow:hover, .follow:focus-visible { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { .follow { animation: none; } }
+@keyframes lift { 0%, 40%, 100% { opacity: 0; } 10% { opacity: 1; } 20% { opacity: .2; } 30% { opacity: .8; } }
+.follow:hover, .follow:focus-visible, .follow:hover::after, .follow:focus-visible::after { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .follow, .follow::after { animation: none; } }
 .hint { margin-top: .9rem; font-size: .88rem; color: var(--ink-2); }
 .hint b { color: var(--sun-ink); }
 
