@@ -131,7 +131,13 @@ img { max-width: 100%; display: block; }
 /* ---------------- Inner pages: eucalyptus frame ---------------- */
 .framed {
   min-height: 100vh; min-height: 100dvh; padding: clamp(14px, 3.2vw, 48px);
-  background: #b9cfc6 url('/assets/frame.svg') center / cover fixed no-repeat;
+  background: #b9cfc6; position: relative; isolation: isolate;
+}
+.framed.view { animation-name: fade-in; }
+/* the leaves sit on a layer of their own, drawn once, so scrolling stays smooth */
+.framed::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; will-change: transform;
+  background: url('/assets/frame.svg') center / cover no-repeat;
 }
 .paper {
   max-width: 1180px; margin: 0 auto; background: var(--paper); border-radius: 20px;
@@ -424,7 +430,7 @@ textarea.input { min-height: 110px; resize: vertical; line-height: 1.7; }
 @media (max-width: 760px) {
   
   .hero { width: 100%; margin: 0; padding: 3vh 1.2rem 22vh; background: linear-gradient(180deg, rgba(212,230,240,.0), rgba(212,230,240,.72) 18%, rgba(212,230,240,.72) 82%, rgba(212,230,240,0)); }
-  .framed { background-attachment: scroll; }
+  .framed::before { position: absolute; will-change: auto; }
   .topbar { padding: .8rem 1rem; flex-wrap: wrap; }
   .nav { margin-inline-start: 0; width: 100%; }
   .page { padding: 1.2rem 1rem 2rem; }
