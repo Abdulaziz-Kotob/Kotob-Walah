@@ -13,7 +13,12 @@ export default async function Page() {
   return (
     <Frame section="shelf" step="shelf">
       <div className="page-head"><div><h1>رفّ الكتب</h1><p className="lead">إصدارات «كتب وله». اختر كتاباً لتقرأ رأي الناشر فيه، ثم اكتب رأيك وتتبّعه إلى أقرب مكتبة.</p></div>
-        <Link className="btn btn-sun" href="/write">✨ اكتب قصتك</Link></div>
+        <div className="head-actions">
+          <a className="btn btn-ghost insta" href="https://www.instagram.com/kotob_walah/" target="_blank" rel="noopener noreferrer" aria-label="حساب كتب وله على إنستغرام (يفتح في نافذة جديدة)" title="إنستغرام: Kotob_Walah">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2" /><circle cx="12" cy="12" r="4.2" /><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor" stroke="none" /></svg>
+          </a>
+          <Link className="btn btn-sun" href="/write">✨ اكتب قصتك</Link>
+        </div></div>
       <Suspense fallback={<ShelfRows books={books} skeleton />}><Shelf books={books} /></Suspense>
       <div className="search-strip mid"><p><b>تبحث عن كتاب في مكتبة قريبة منك؟</b><br />تصفّح مكتبات الكويت مرتّبة حسب الحروف الهجائية.</p><Link className="btn btn-leaf" href="/shops">ابحث عن مكتبة ←</Link></div>
       <div className="section-title"><h2 id="articles">من المقالات</h2><Link href="/articles">كل المقالات ←</Link></div>

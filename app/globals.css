@@ -186,6 +186,9 @@ h3 { font-size: 1.15rem; }
 .btn-ghost { background: transparent; border-color: var(--line); color: var(--ink); }
 .btn-ghost:hover { background: var(--paper-2); }
 .btn[disabled] { opacity: .6; cursor: progress; }
+.head-actions { display: flex; align-items: stretch; gap: .6rem; }
+.insta { width: 52px; min-height: 48px; padding: 0; color: var(--leaf-2); border-color: var(--leaf-3); }
+.insta:hover { background: var(--leaf-2); border-color: var(--leaf-2); color: #fff; }
 
 /* ---------------- Bookshelf ---------------- */
 .shelf-wrap { background: linear-gradient(180deg, #efe7d6, #e7ddc8); border-radius: 16px; padding: 1.4rem 1.6rem .2rem; border: 1px solid #dccfb4; }
