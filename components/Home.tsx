@@ -58,7 +58,7 @@ export default function Home() {
         <img className="tree" src="/assets/home-tree.svg" alt="" /><img className="leaves" src="/assets/home-leaves.svg" alt="" /><img className="tree birds" src="/assets/home-birds.svg" alt="" />
       </div>
       <section className="hero" aria-labelledby="mission-title">
-        <div className="logo3d" ref={logo}><img className="logo-still" src="/assets/logo-ball.png" alt="" width={748} height={700} /></div>
+        <div className="logo3d" ref={logo}><img className="logo-still" src="/assets/logo-ball.webp" alt="" width={520} height={520} /></div>
         <div className="wordmark" role="img" aria-label="كتب وله" />
         <h1 className="sr" id="mission-title">كتب وله — مهمتي</h1>
         <ol className="mission" ref={list}>
