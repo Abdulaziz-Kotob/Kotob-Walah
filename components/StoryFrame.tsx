@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-/** A full-screen page holding the book or the story maker, with a way back. */
+/** A full-screen page holding the book, with a way back. */
 export default function StoryFrame({ title, src, back, backLabel }: { title: string; src: string; back: string; backLabel: string }) {
   return (
     <div className="story-page view">

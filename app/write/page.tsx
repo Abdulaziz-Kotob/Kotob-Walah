@@ -1,7 +1,16 @@
 import type { Metadata } from 'next';
-import StoryFrame from '@/components/StoryFrame';
-import { WRITE_URL } from '@/lib/story';
+import Link from 'next/link';
+import Frame from '@/components/Frame';
+import Writer from '@/components/Writer';
 
 export const metadata: Metadata = { title: 'اكتب قصتك' };
 
-export default function Page() { return <StoryFrame title="اكتب قصتك" src={WRITE_URL} back="/shelf" backLabel="رفّ الكتب" />; }
+export default function Page() {
+  return (
+    <Frame section="shelf">
+      <Link className="back" href="/shelf">→ رجوع إلى الرف</Link>
+      <div className="page-head"><div><h1>اكتب قصتك</h1><p className="lead">اكتبها بكلماتك أنت. وإن توقفت، فاسأل مساعد الكتابة.</p></div></div>
+      <Writer />
+    </Frame>
+  );
+}

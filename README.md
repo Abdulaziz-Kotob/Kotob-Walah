@@ -32,6 +32,12 @@ Every push to `main` updates the live site automatically through Vercel.
 Admins add, edit, reorder, hide and delete books, manage user accounts and appoint other admins at `/admin`. Admins are the accounts listed in the `admins` table;
 row level security in the database refuses book changes from anyone else.
 
+## The writing helper
+
+At `/write` readers write their own stories, kept in their browser. The helper (`lib/writer.ts`) only suggests: ideas, corrections, other ways to say a sentence. It uses OpenRouter and needs the secret `OPENROUTER_API_KEY`. It asks free models unless `OPENROUTER_TEXT_MODELS` names others (up to three, separated by commas).
+
+`node scripts/keys.mjs check` tests the secret keys in `.env.local` without showing them, and `send` saves them in Vercel.
+
 ## The shop (hidden for now)
 
 Buy buttons, the basket (`/basket`) and the orders list in `/admin` stay hidden unless `NEXT_PUBLIC_SHOP=on`. Readers pay on MyFatoorah's page (`lib/pay.ts`); our server then asks MyFatoorah itself before an order counts as paid.
