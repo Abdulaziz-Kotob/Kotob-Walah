@@ -12,7 +12,7 @@ export function Spine({ b }: { b: Book }) {
   return (
     <Link className={`book ${b.style}${b.dark ? ' dark' : ''}`} href={`/book/${b.id}`} style={{ '--c': b.color, ...size(b) } as React.CSSProperties}>
       <span className="t">{b.title}</span><img className="mark" src={b.mark ?? '/assets/logo.png'} alt="" aria-hidden="true" />
-      <span className="tip" role="tooltip"><b>{b.title}</b>{[b.author, b.genre].filter(Boolean).join(' · ')}</span>
+      <span className="tip" role="tooltip"><b>{b.title}</b>{[b.author, b.genre].filter(Boolean).join('، ')}</span>
     </Link>
   );
 }

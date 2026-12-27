@@ -79,7 +79,7 @@ function Results({ s, b, near, widen }: { s: Search; b?: Book; near?: string; wi
         {list.map(({ shop, k }) => (
           <article key={shop.id} className={'shop' + (shop.gov === near && k !== 0 ? ' near' : '')}>
             {shop.gov === near && <span className="near-tag">قريبة منك</span>}
-            <h3>{shop.name}</h3><span className="where">{shop.area}، {shop.gov} · {shop.hours}</span>
+            <h3>{shop.name}</h3><span className="where">{shop.area}، {shop.gov}، {shop.hours}</span>
             {k >= 0 && <span className={`badge s${k}`}>{STOCK[k]}</span>}
           </article>
         ))}

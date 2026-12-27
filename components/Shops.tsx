@@ -33,7 +33,7 @@ export default function Shops({ books }: { books: Book[] }) {
             const have = books.filter((b) => stock(s.id, b.id) > 0);
             return (
               <details key={s.id} className="az-shop">
-                <summary><span className="az-name">{s.name}</span><span className="where">{s.area}، {s.gov} · {s.hours}</span><span className="az-more">{ar(have.length)} من كتبنا هنا</span></summary>
+                <summary><span className="az-name">{s.name}</span><span className="where">{s.area}، {s.gov}، {s.hours}</span><span className="az-more">{ar(have.length)} من كتبنا هنا</span></summary>
                 <ul>{have.map((b) => <li key={b.id}><Link href={`/book/${b.id}`}>{b.title}</Link><span className={`badge s${stock(s.id, b.id)}`}>{STOCK[stock(s.id, b.id)]}</span></li>)}</ul>
               </details>
             );

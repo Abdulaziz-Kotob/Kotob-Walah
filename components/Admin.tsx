@@ -4,10 +4,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { Book } from '@/lib/data';
+import { SHOP_OPEN } from '@/lib/shop';
 import { supabase, SUPABASE_URL } from '@/lib/supabase';
 import { useAuth } from './Auth';
 import Bird from './Bird';
 import Frame from './Frame';
+import Orders from './Orders';
 import { toast } from './Toast';
 import Readers from './Readers';
 import Users from './Users';
@@ -42,7 +44,7 @@ async function publish() {
 
 export default function Admin() {
   const { user, ready, admin } = useAuth();
-  const [tab, setTab] = useState<'books' | 'users' | 'readers'>('books');
+  const [tab, setTab] = useState<'books' | 'orders' | 'users' | 'readers'>('books');
   if (!ready || (user && admin === null)) return <Frame><div className="loading"><Bird className="hop" style={{ width: 70, height: 46 }} /><span>لحظة…</span></div></Frame>;
   if (!admin) return (
     <Frame><div className="state" style={{ margin: '2rem auto', maxWidth: 520 }}><Bird /><h1 style={{ fontSize: '1.6rem' }}>هذه الصفحة للإدارة</h1>
@@ -53,10 +55,11 @@ export default function Admin() {
   return (
     <Frame>
       <nav className="admin-tabs" aria-label="أقسام الإدارة">
-        {([['books', 'الكتب'], ['users', 'المستخدمون'], ['readers', 'ملخص القرّاء']] as const).map(([k, label]) => <button key={k} type="button" aria-current={tab === k ? 'page' : undefined} onClick={() => setTab(k)}>{label}</button>)}
+        {([['books', 'الكتب'], ...(SHOP_OPEN ? [['orders', 'الطلبات']] as const : []), ['users', 'المستخدمون'], ['readers', 'ملخص القرّاء']] as const).map(([k, label]) => <button key={k} type="button" aria-current={tab === k ? 'page' : undefined} onClick={() => setTab(k)}>{label}</button>)}
       </nav>
       {/* kept in place so a half-written book survives a look at the users */}
       <div hidden={tab !== 'books'}><Books /></div>
+      {tab === 'orders' && <Orders />}
       {tab === 'users' && <Users />}
       {tab === 'readers' && <Readers />}
     </Frame>
@@ -149,7 +152,7 @@ function BookForm({ start, onClose, onSaved }: { start: Draft; onClose: () => vo
     e.preventDefault();
     if (busy) return;
     if (!d.title.trim()) { setError('اكتب عنوان الكتاب.'); title.current?.focus(); return; }
-    if (!(e.currentTarget as HTMLFormElement).checkValidity()) { setError('تأكد من عدد الصفحات وسنة النشر.'); return; }
+    if (!(e.currentTarget as HTMLFormElement).checkValidity()) { setError(`تأكد من عدد الصفحات وسنة النشر${SHOP_OPEN ? ' والسعر' : ''}.`); return; }
     setBusy(true); setError('');
     const db = supabase();
     let uploaded: string | null = null;
@@ -163,6 +166,7 @@ function BookForm({ start, onClose, onSaved }: { start: Draft; onClose: () => vo
       const row = {
         title: d.title.trim(), author: d.author.trim(), genre: d.genre.trim(), tagline: d.tagline.trim(), pages: d.pages, year: d.year, deposit_no: d.deposit_no.trim(), isbn: d.isbn.trim(), review: d.review.trim(),
         cover: uploaded ?? d.cover, color: d.color, style: d.style, dark: darkText(d.style, d.color), position: d.position, published: d.published,
+        ...(SHOP_OPEN && { price: d.price ?? null }),
       };
       const { data, error } = await (d.id ? db.from('books').update(row).eq('id', d.id) : db.from('books').insert(row)).select('id');
       if (error || !data.length) throw error ?? new Error('not saved');
@@ -184,6 +188,8 @@ function BookForm({ start, onClose, onSaved }: { start: Draft; onClose: () => vo
           <div className="two">{text('author', 'المؤلف', 200)}{text('genre', 'النوع', 100)}</div>
           <div className="two">{number('pages', 'عدد الصفحات', 1, 10000)}{number('year', 'سنة النشر', 1900, 2100)}</div>
           <div className="two">{text('deposit_no', 'رقم الإيداع', 60, true, 'ltr')}{text('isbn', 'ردمك', 60, true, 'ltr')}</div>
+          {SHOP_OPEN && <div className="field"><label htmlFor="price">السعر بالدينار <span className="opt">(اختياري)</span></label>
+            <input className="input" id="price" type="number" min={0} max={1000} step={0.001} dir="ltr" value={d.price == null ? '' : d.price / 1000} onChange={(e) => set('price', e.target.value ? Math.round(+e.target.value * 1000) : null)} /><p className="help">اكتب 0 إذا كان مجانياً. اتركه فارغاً إذا لم يكن للبيع. التوصيل يُضاف عند الدفع.</p></div>}
           {text('tagline', 'جملة تعريفية', 300)}
           <div className="field"><label htmlFor="review">رأي الناشر</label>
             <textarea className="input" id="review" rows={7} maxLength={10000} value={d.review} onChange={(e) => set('review', e.target.value)} /><p className="help">كل سطر جديد يظهر كفقرة.</p></div>

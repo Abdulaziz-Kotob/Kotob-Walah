@@ -56,7 +56,7 @@ export default function Users() {
       <ul className="admin-list">
         {list.map((u) => (
           <li key={u.id}>
-            <div className="who"><h2><bdi>{u.email}</bdi></h2><span>انضم في {day(u.created_at)} · {u.last_sign_in_at ? `آخر دخول ${day(u.last_sign_in_at)}` : 'لم يدخل بعد'}</span></div>
+            <div className="who"><h2><bdi>{u.email}</bdi></h2><span>انضم في {day(u.created_at)}، {u.last_sign_in_at ? `آخر دخول ${day(u.last_sign_in_at)}` : 'لم يدخل بعد'}</span></div>
             {u.admin && <span className="badge s2">مدير</span>}
             {!u.confirmed && <span className="badge s1">لم يؤكد بريده</span>}
             <button type="button" className="text-btn" aria-expanded={open === u.id} aria-label={`تفاصيل ${u.email}`} onClick={() => setOpen(open === u.id ? '' : u.id)}>التفاصيل {open === u.id ? '▴' : '▾'}</button>

@@ -30,7 +30,7 @@ export default function UserDetails({ id, day }: { id: string; day: (s: string) 
         {posts.map((p) => (
           <li key={p.id}>
             <Link href={p.book_id ? `/book/${p.book_id}` : `/article/${p.article_id}`}>{p.book_id ? p.books?.title ?? 'كتاب' : KW.articles.find((a) => a.id === p.article_id)?.title ?? 'مقالة'}</Link>
-            <span className="meta">{p.stars ? `${ar(p.stars)} من ٥ · ` : 'تعليق · '}{day(p.created_at)}</span>
+            <span className="meta">{p.stars ? `${ar(p.stars)} من ٥، ` : 'تعليق، '}{day(p.created_at)}</span>
             <p>{p.body}</p>
           </li>
         ))}

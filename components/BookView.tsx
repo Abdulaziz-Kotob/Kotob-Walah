@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import KW, { ar, type Book } from '@/lib/data';
 import { useReviews } from '@/lib/reader';
+import { SHOP_OPEN } from '@/lib/shop';
 import { READABLE_BOOK } from '@/lib/story';
+import { BuyButton } from './Checkout';
 import Frame from './Frame';
 import { focusForm, ReviewForm, ReviewList } from './Reviews';
 
@@ -21,7 +23,7 @@ export default function BookView({ book: b }: { book: Book }) {
   const average = list.length ? list.reduce((n, r) => n + (r.stars ?? 0), 0) / list.length : 0;
   const facts = [b.author, b.genre, b.pages && `${ar(b.pages)} صفحة`, b.year && ar(b.year)].filter(Boolean);
   const ids = [['رقم الإيداع', b.deposit_no], ['ردمك', b.isbn]].filter(([, n]) => n);
-  const readable = b.id === READABLE_BOOK;
+  const readable = b.id === READABLE_BOOK, sold = SHOP_OPEN && b.price != null;
   return (
     <Frame section="shelf" step={reviewed ? 'find' : 'book'} bookId={b.id}>
       <Suspense><OpenForm /></Suspense>
@@ -35,12 +37,12 @@ export default function BookView({ book: b }: { book: Book }) {
           {!!facts.length && <ul className="facts">{facts.map((f) => <li key={f}>{f}</li>)}</ul>}
           <div className="note"><h2>رأي الناشر</h2>{b.review.split('\n').filter((p) => p.trim()).map((p, i) => <p key={i}>{p}</p>)}</div>
           {!!ids.length && <dl className="book-ids">{ids.map(([label, n]) => <div key={label}><dt>{label}</dt><dd><bdi dir="ltr">{n}</bdi></dd></div>)}</dl>}
-          <div className="actions">{readable && <Link className="btn btn-sun" href="/read">📖 اقرأ القصة كاملة ←</Link>}<Link className={`btn ${readable ? 'btn-ghost' : 'btn-sun'}`} href={`/find/${b.id}`}>تتبّع الكتاب في مكتبات الكويت ←</Link><button type="button" className="btn btn-ghost" onClick={focusForm}>اكتب مراجعتك</button></div>
+          <div className="actions">{sold && <BuyButton book={b} />}{readable && <Link className={`btn ${sold ? 'btn-leaf' : 'btn-sun'}`} href="/read">📖 اقرأ القصة كاملة ←</Link>}<Link className={`btn ${readable || sold ? 'btn-ghost' : 'btn-sun'}`} href={`/find/${b.id}`}>تتبّع الكتاب في مكتبات الكويت ←</Link><button type="button" className="btn btn-ghost" onClick={focusForm}>اكتب مراجعتك</button></div>
         </div>
       </section>
       <section className="split">
         <div>
-          <div className="section-title" style={{ marginTop: 0 }}><h2>مراجعات القرّاء</h2><span className="meta">{!!average && <><b className="average">★ {ar(average.toFixed(1)).replace('.', '٫')}</b> من ٥ · </>}{ar(list.length)} مراجعة</span></div>
+          <div className="section-title" style={{ marginTop: 0 }}><h2>مراجعات القرّاء</h2><span className="meta">{!!average && <><b className="average">★ {ar(average.toFixed(1)).replace('.', '٫')}</b> من ٥ </>}({ar(list.length)} مراجعة)</span></div>
           <ReviewList item={{ book_id: b.id }} empty={`كن أول من يكتب رأيه في «${b.title}». يستغرق ذلك أقل من دقيقة.`} />
         </div>
         <ReviewForm item={{ book_id: b.id }} title="اكتب مراجعتك" onDone={() => setReviewed(true)} thanks={(p) => ({

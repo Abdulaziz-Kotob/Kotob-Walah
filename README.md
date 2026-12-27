@@ -32,6 +32,22 @@ Every push to `main` updates the live site automatically through Vercel.
 Admins add, edit, reorder, hide and delete books, manage user accounts and appoint other admins at `/admin`. Admins are the accounts listed in the `admins` table;
 row level security in the database refuses book changes from anyone else.
 
+## The shop (hidden for now)
+
+Buy buttons, the basket (`/basket`) and the orders list in `/admin` stay hidden unless `NEXT_PUBLIC_SHOP=on`. Readers pay on MyFatoorah's page (`lib/pay.ts`); our server then asks MyFatoorah itself before an order counts as paid.
+
+To open it, apply `supabase/migrations/20261227120000_shop.sql` to the database, then set these in Vercel (production only) and publish again:
+
+| Name | Value |
+|---|---|
+| `NEXT_PUBLIC_SHOP` | `on` |
+| `MYFATOORAH_URL` | `https://api.myfatoorah.com` (test: `https://apitest.myfatoorah.com`) |
+| `MYFATOORAH_TOKEN` | the API key from the MyFatoorah account. Secret |
+| `SUPABASE_SECRET_KEY` | the secret key from Supabase. Secret |
+| `SITE_URL` | `https://kotob-walah.com` (only needed for test copies) |
+
+Never use the test address or test key on the live site: test payments would count as real ones.
+
 ## Who can do what
 
 | | Visitors | Users | Admins |

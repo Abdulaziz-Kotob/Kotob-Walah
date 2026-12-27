@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ar } from '@/lib/data';
+import { SHOP_OPEN, useBasket } from '@/lib/shop';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from './Auth';
 import { toast } from './Toast';
@@ -56,6 +57,11 @@ function Account() {
   return <>{admin && <Link href="/admin">الإدارة</Link>}<button type="button" className="nav-out" title={user.email} onClick={out}>تسجيل الخروج</button></>;
 }
 
+function BasketLink() {
+  const copies = Object.values(useBasket()).reduce((n, c) => n + c, 0);
+  return copies ? <Link href="/basket">السلة ({ar(copies)})</Link> : null;
+}
+
 /** The paper sheet, header and footer around every page but the home page. */
 export default function Frame({ section, step, bookId, children }: { section?: Section; step?: Step; bookId?: string; children: React.ReactNode }) {
   return (
@@ -64,6 +70,7 @@ export default function Frame({ section, step, bookId, children }: { section?: S
         <Link className="brand" href="/" aria-label="كتب وله: العودة إلى الرسالة"><img src="/assets/logo-2d.svg" alt="" width={124} height={150} /></Link>
         <nav className="nav" aria-label="الأقسام">
           {NAV.map((n) => <Link key={n.k} href={n.href} className={n.cls} aria-current={section === n.k ? 'page' : undefined}>{n.label}</Link>)}
+          {SHOP_OPEN && <BasketLink />}
           <Account />
         </nav>
       </header>
@@ -71,7 +78,7 @@ export default function Frame({ section, step, bookId, children }: { section?: S
       <main id="main" className="page">{children}</main>
       <footer className="foot">
         <span>المكتبات والمقالات هنا أمثلة تجريبية للعرض. تحتاج إلى حساب للتقييم والتعليق فقط.</span>
-        <span>حالات التصميم: <Link href="/shelf?state=loading">تحميل</Link> · <Link href="/find/b3?gov=4">لا نتائج</Link> · <Link href="/find/b1?state=error">خطأ</Link></span>
+        <span>حالات التصميم: <Link href="/shelf?state=loading">تحميل</Link>، <Link href="/find/b3?gov=4">لا نتائج</Link>، <Link href="/find/b1?state=error">خطأ</Link></span>
       </footer>
     </div></div>
   );

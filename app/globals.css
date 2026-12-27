@@ -30,7 +30,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body { font-family: var(--sans); color: var(--ink); background: var(--sky); line-height: 1.7; -webkit-font-smoothing: antialiased; }
-a { color: inherit; }t
+a { color: inherit; }
 button, input, select, textarea { font: inherit; color: inherit; }
 img { max-width: 100%; display: block; }
 :focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; border-radius: 6px; }
@@ -520,6 +520,20 @@ textarea.input { min-height: 110px; resize: vertical; line-height: 1.7; }
 .spine-now { margin: 0 0 1.2rem; }
 .spine-now .book { cursor: default; pointer-events: none; }
 @media (max-width: 760px) { .admin-form .cols, .admin-form .two { grid-template-columns: 1fr; gap: 0; } }
+
+/* ---------------- Basket and orders ---------------- */
+.buy { flex-direction: column; gap: 0; line-height: 1.5; }
+.checkout { margin-top: 1.2rem; }
+.checkout .admin-list output { min-width: 1.8em; align-self: center; text-align: center; font-weight: 600; }
+.checkout .admin-list a { text-decoration: none; }
+.sums { margin: 1rem 0 0; background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--radius); padding: .8rem 1.4rem; }
+.sums div { display: flex; justify-content: space-between; gap: 1rem; padding: .25rem 0; }
+.sums dd { margin: 0; }
+.sums .total { border-top: 1px solid var(--line); margin-top: .4rem; padding-top: .6rem; font-weight: 600; font-size: 1.15rem; }
+.pay { width: 100%; }
+.checkout-done { position: static; max-width: 520px; margin: 1rem auto; padding: 1.6rem 1.4rem; }
+.checkout-done .line { display: block; }
+.admin-list .order-status { width: auto; }
 
 /* ---------------- Reviews from signed-in readers ---------------- */
 .review p { overflow-wrap: anywhere; white-space: pre-line; }

@@ -43,7 +43,7 @@ export function ReviewList({ item, empty }: { item: Item; empty: string }) {
           <article key={x.id} className={'review' + (mine ? ' mine' : '')}>
             <header><span className="who">{x.name}{mine && ' (أنت)'}</span>{!!x.stars && <Stars n={x.stars} />}</header>
             <p>{x.body}</p>
-            <div className="review-foot"><span className="meta">{[x.gender, x.age, x.gov, date.format(new Date(x.created_at))].join(' · ')}</span>
+            <div className="review-foot"><span className="meta">{[x.gender, x.age, x.gov, date.format(new Date(x.created_at))].join('، ')}</span>
               {(mine || admin) && <button type="button" className="review-del" aria-label={`احذف ما كتبه ${x.name}`} onClick={() => removeReview(item, x, mine)}>حذف</button>}</div>
           </article>
         );
@@ -168,7 +168,7 @@ function Writer({ item, userId, title, onDone, thanks }: FormProps & { userId: s
       <h2>عرّفنا بك</h2>
       <div className="steps" aria-hidden="true"><span className="on" /><span className="on" /></div><p className="step-label">الخطوة ٢ من ٢: معلومات قصيرة عنك</p>
       {!editing
-        ? <div className="profile-sum"><span>{[who.gender, who.age, who.nat, who.gov + (who.area && '، ' + who.area)].join(' · ')}</span><button type="button" className="btn btn-ghost" style={{ padding: '.35rem .8rem' }} onClick={() => setDraft(who)}>تعديل</button></div>
+        ? <div className="profile-sum"><span>{[who.gender, who.age, who.nat, who.gov + (who.area && '، ' + who.area)].join('، ')}</span><button type="button" className="btn btn-ghost" style={{ padding: '.35rem .8rem' }} onClick={() => setDraft(who)}>تعديل</button></div>
         : <>
           <fieldset className={cls('gender')}><legend>الجنس</legend><Chips name="gender" list={['ذكر', 'أنثى']} value={who.gender} onPick={(v) => set('gender', v)} /><div className="err">اختر إجابة.</div></fieldset>
           <fieldset className={cls('age')}><legend>العمر</legend><Chips name="age" list={KW.ages} value={who.age} onPick={(v) => set('age', v)} /><div className="err">اختر فئتك العمرية.</div></fieldset>
