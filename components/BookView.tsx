@@ -20,6 +20,7 @@ export default function BookView({ book: b }: { book: Book }) {
   const { list = [] } = useReviews({ book_id: b.id });
   const average = list.length ? list.reduce((n, r) => n + (r.stars ?? 0), 0) / list.length : 0;
   const facts = [b.author, b.genre, b.pages && `${ar(b.pages)} صفحة`, b.year && ar(b.year)].filter(Boolean);
+  const ids = [['رقم الإيداع', b.deposit_no], ['ردمك', b.isbn]].filter(([, n]) => n);
   const readable = b.id === READABLE_BOOK;
   return (
     <Frame section="shelf" step={reviewed ? 'find' : 'book'} bookId={b.id}>
@@ -33,6 +34,7 @@ export default function BookView({ book: b }: { book: Book }) {
           {b.tagline && <p className="lead">{b.tagline}</p>}
           {!!facts.length && <ul className="facts">{facts.map((f) => <li key={f}>{f}</li>)}</ul>}
           <div className="note"><h2>رأي الناشر</h2>{b.review.split('\n').filter((p) => p.trim()).map((p, i) => <p key={i}>{p}</p>)}</div>
+          {!!ids.length && <dl className="book-ids">{ids.map(([label, n]) => <div key={label}><dt>{label}</dt><dd><bdi dir="ltr">{n}</bdi></dd></div>)}</dl>}
           <div className="actions">{readable && <Link className="btn btn-sun" href="/read">📖 اقرأ القصة كاملة ←</Link>}<Link className={`btn ${readable ? 'btn-ghost' : 'btn-sun'}`} href={`/find/${b.id}`}>تتبّع الكتاب في مكتبات الكويت ←</Link><button type="button" className="btn btn-ghost" onClick={focusForm}>اكتب مراجعتك</button></div>
         </div>
       </section>

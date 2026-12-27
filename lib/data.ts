@@ -2,6 +2,7 @@
 /** A row of the books table. */
 export type Book = {
   id: string; title: string; author: string; genre: string; tagline: string; pages: number | null; year: number | null;
+  deposit_no: string; isbn: string;
   review: string; // one paragraph per line
   cover: string | null; mark: string | null; color: string; style: 'plain' | 'stripes' | 'lines' | 'blue' | 'taped'; dark: boolean;
   h: number; w: number; position: number; published: boolean;

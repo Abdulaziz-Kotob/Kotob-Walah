@@ -101,7 +101,7 @@ function Books() {
   return (
     <>
       <div className="page-head"><div><h1>إدارة الكتب</h1><p className="lead">ما تحفظه هنا يظهر في الموقع مباشرة.</p></div>
-        <button type="button" className="btn btn-sun" disabled={!books} onClick={() => setEditing({ title: '', author: '', genre: '', tagline: '', pages: null, year: null, review: '', cover: null, color: '#4f7a70', style: 'plain', dark: false, position: Math.max(0, ...books!.map((b) => b.position)) + 1, published: true })}>+ أضف كتاباً</button></div>
+        <button type="button" className="btn btn-sun" disabled={!books} onClick={() => setEditing({ title: '', author: '', genre: '', tagline: '', pages: null, year: null, deposit_no: '', isbn: '', review: '', cover: null, color: '#4f7a70', style: 'plain', dark: false, position: Math.max(0, ...books!.map((b) => b.position)) + 1, published: true })}>+ أضف كتاباً</button></div>
       {!books && <div className="loading"><div className="dots"><i /><i /><i /></div></div>}
       {books?.length === 0 && <div className="state"><Bird /><h3>الرف فارغ</h3><p>أضف أول كتاب.</p></div>}
       <ol className="admin-list">
@@ -129,9 +129,9 @@ function BookForm({ start, onClose, onSaved }: { start: Draft; onClose: () => vo
   const [busy, setBusy] = useState(false);
   const title = useRef<HTMLInputElement>(null);
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => ({ ...x, [k]: v }));
-  const text = (k: 'title' | 'author' | 'genre' | 'tagline', label: string, max: number, opt = true) => (
+  const text = (k: 'title' | 'author' | 'genre' | 'tagline' | 'deposit_no' | 'isbn', label: string, max: number, opt = true, dir?: 'ltr') => (
     <div className="field"><label htmlFor={k}>{label} {opt && <span className="opt">(اختياري)</span>}</label>
-      <input className="input" id={k} ref={k === 'title' ? title : undefined} maxLength={max} value={d[k]} onChange={(e) => set(k, e.target.value)} /></div>
+      <input className="input" id={k} ref={k === 'title' ? title : undefined} maxLength={max} dir={dir} value={d[k]} onChange={(e) => set(k, e.target.value)} /></div>
   );
   const number = (k: 'pages' | 'year', label: string, min: number, max: number) => (
     <div className="field"><label htmlFor={k}>{label} <span className="opt">(اختياري)</span></label>
@@ -161,7 +161,7 @@ function BookForm({ start, onClose, onSaved }: { start: Draft; onClose: () => vo
         uploaded = COVERS + name;
       }
       const row = {
-        title: d.title.trim(), author: d.author.trim(), genre: d.genre.trim(), tagline: d.tagline.trim(), pages: d.pages, year: d.year, review: d.review.trim(),
+        title: d.title.trim(), author: d.author.trim(), genre: d.genre.trim(), tagline: d.tagline.trim(), pages: d.pages, year: d.year, deposit_no: d.deposit_no.trim(), isbn: d.isbn.trim(), review: d.review.trim(),
         cover: uploaded ?? d.cover, color: d.color, style: d.style, dark: darkText(d.style, d.color), position: d.position, published: d.published,
       };
       const { data, error } = await (d.id ? db.from('books').update(row).eq('id', d.id) : db.from('books').insert(row)).select('id');
@@ -183,6 +183,7 @@ function BookForm({ start, onClose, onSaved }: { start: Draft; onClose: () => vo
           {text('title', 'العنوان', 200, false)}
           <div className="two">{text('author', 'المؤلف', 200)}{text('genre', 'النوع', 100)}</div>
           <div className="two">{number('pages', 'عدد الصفحات', 1, 10000)}{number('year', 'سنة النشر', 1900, 2100)}</div>
+          <div className="two">{text('deposit_no', 'رقم الإيداع', 60, true, 'ltr')}{text('isbn', 'ردمك', 60, true, 'ltr')}</div>
           {text('tagline', 'جملة تعريفية', 300)}
           <div className="field"><label htmlFor="review">رأي الناشر</label>
             <textarea className="input" id="review" rows={7} maxLength={10000} value={d.review} onChange={(e) => set('review', e.target.value)} /><p className="help">كل سطر جديد يظهر كفقرة.</p></div>
