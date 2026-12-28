@@ -108,7 +108,8 @@ img { max-width: 100%; display: block; }
 .hint b { color: var(--sun-ink); }
 
 /* the home picture in layers: the tree and the nuwair sway in the wind, the starlings flap */
-.scene { position: fixed; inset: 0; pointer-events: none; }
+/* the sky is one sheet of blue paper, scrunched and smoothed out again */
+.scene { position: fixed; inset: 0; pointer-events: none; background: url('/assets/home-sky.webp') center / cover; }
 .home.view { animation-name: fade-in; }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 .scene img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
