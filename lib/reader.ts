@@ -21,7 +21,7 @@ export function saveProfile(p: Profile) {
 }
 
 // ---------- reviews and comments, shared by everyone through the database ----------
-export type Review = { id: string; user_id: string; stars: number | null; body: string; name: string; gender: string; age: string; gov: string; created_at: string };
+export type Review = { id: string; mine: boolean; stars: number | null; body: string; name: string; gender: string; age: string; gov: string; created_at: string };
 /** A book gets rated reviews; an article gets comments. */
 export type Item = { book_id: string } | { article_id: string };
 type State = { list?: Review[]; failed?: boolean };
@@ -33,8 +33,14 @@ const watch = (fn: () => void) => { listeners.add(fn); return () => { listeners.
 
 export async function loadReviews(item: Item) {
   const [column, id] = entry(item), key = column + id;
-  const { data, error } = await supabase().from('reviews').select('id,user_id,stars,body,name,gender,age,gov,created_at').eq(column, id).order('created_at', { ascending: false });
-  cache.set(key, error ? { list: cache.get(key)?.list, failed: true } : { list: data });
+  // The database does not say who wrote what, only which ones are yours.
+  const { data: { session } } = await supabase().auth.getSession();
+  const [{ data, error }, own] = await Promise.all([
+    supabase().from('reviews').select('id,stars,body,name,gender,age,gov,created_at').eq(column, id).order('created_at', { ascending: false }),
+    session ? supabase().rpc('my_reviews') : null,
+  ]);
+  const ids = new Set<string>(own?.data ?? []);
+  cache.set(key, error ? { list: cache.get(key)?.list, failed: true } : { list: data.map((r) => ({ ...r, mine: ids.has(r.id) })) });
   listeners.forEach((fn) => fn());
 }
 export function useReviews(item: Item): State {

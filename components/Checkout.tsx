@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import KW, { ar, type Book } from '@/lib/data';
 import { DELIVERY, goPay, kuwaitPhone, MAX_COPIES, money, placeOrder, priceLabel, setCopies, useBasket, type Buyer } from '@/lib/shop';
 import Bird from './Bird';
+import HumanCheck, { HUMAN_CHECK } from './HumanCheck';
 import TestNote from './TestNote';
 
 /** The way to buy, on each book's page. */
@@ -28,6 +29,7 @@ export default function Checkout({ books }: { books: Book[] }) {
   const [refused, setRefused] = useState(0);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [token, setToken] = useState(''), [round, setRound] = useState(0); // the "are you human" answer works once
   const form = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
@@ -49,12 +51,13 @@ export default function Checkout({ books }: { books: Book[] }) {
     const b = (Object.keys(MISSING) as Needed[]).filter((k) => k === 'phone' ? !phone : who[k].trim().length < (k === 'address' ? 3 : 2));
     setBad(b); setError('');
     if (b.length || !phone) { setRefused((n) => n + 1); return; }
+    if (HUMAN_CHECK && !token) { setError('انتظر حتى يكتمل التحقق فوق الزر، ثم اضغط مجدداً.'); return; }
     setBusy(true);
-    const { order, error } = await placeOrder(Object.fromEntries(lines.map((l) => [l.id, l.copies])), total, { ...who, phone });
-    if (error || !order) {
-      setBusy(false);
-      if (error?.code === 'P0409') router.refresh();
-      setError(error?.code === 'P0409' ? 'تغيّر سعر كتاب أو لم يعد متوفراً. حدّث الصفحة وراجع سلتك.' : error?.code === 'P0429' ? 'وصلتنا طلبات كثيرة من هذا الرقم. حاول بعد ساعة.' : 'لم يصل طلبك. تأكد من الإنترنت ثم حاول مجدداً.');
+    const { order, status } = await placeOrder(Object.fromEntries(lines.map((l) => [l.id, l.copies])), total, { ...who, phone }, token);
+    if (!order) {
+      setBusy(false); setToken(''); setRound((n) => n + 1);
+      if (status === 409) router.refresh();
+      setError(status === 409 ? 'تغيّر سعر كتاب أو لم يعد متوفراً. حدّث الصفحة وراجع سلتك.' : status === 429 ? 'وصلتنا طلبات كثيرة منك. حاول بعد ساعة.' : status === 403 ? 'لم يكتمل التحقق. حاول مجدداً.' : 'لم يصل طلبك. تأكد من الإنترنت ثم حاول مجدداً.');
       return;
     }
     // Stays busy while the payment page opens. If it does not, the order's own page offers another try.
@@ -95,6 +98,7 @@ export default function Checkout({ books }: { books: Book[] }) {
           {field('address', 'العنوان', 300, 'اكتب العنوان.', { placeholder: 'القطعة، الشارع، المنزل أو الشقة', autoComplete: 'street-address' })}
           <div className="field"><label htmlFor="b-notes">ملاحظات <span className="opt">(اختياري)</span></label><input className="input" id="b-notes" maxLength={300} value={who.notes} onChange={(e) => set('notes', e.target.value)} /></div>
           <p className="privacy">نستخدم اسمك وهاتفك وعنوانك لتوصيل الطلب فقط، ولا تراها إلا إدارة الموقع.</p>
+          <HumanCheck key={round} onToken={setToken} />
           <div className="auth-msg" role="alert" hidden={!bad.length && !error}>{bad.length ? `بقي: ${bad.map((k) => MISSING[k]).join('، ')}.` : error}</div>
           <button className="btn btn-sun pay" type="submit" disabled={busy}>{busy ? 'لحظة…' : `ادفع ${money(total)}`}</button>
         </form>

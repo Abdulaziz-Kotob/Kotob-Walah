@@ -41,7 +41,8 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
 
   useEffect(() => {
     // Links from the first version of the site looked like /#/book/b1
-    if (location.hash.startsWith('#/') && location.hash.length > 2) router.replace(location.hash.slice(1));
+    // A second slash would lead to another website, so only our own pages count.
+    if (/^#\/[^/\\]/.test(location.hash)) router.replace(location.hash.slice(1));
     let live = true, off = () => {};
     start().then((s) => {
       if (!live) return;
@@ -51,7 +52,7 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
       else if (s.type && s.user) {
         let next: string | null = null;
         try { next = localStorage.getItem('kw.next'); localStorage.removeItem('kw.next'); } catch { /* storage blocked */ }
-        router.replace(next && /^\/(?!\/)/.test(next) ? next : '/shelf'); toast('تأكد بريدك. أهلاً بك'); }
+        router.replace(next && /^\/(?![/\\])/.test(next) ? next : '/shelf'); toast('تأكد بريدك. أهلاً بك'); }
       const { data } = supabase().auth.onAuthStateChange((_e, session) => setState((x) => ({ ...x, user: session?.user ?? null })));
       off = () => data.subscription.unsubscribe();
     });

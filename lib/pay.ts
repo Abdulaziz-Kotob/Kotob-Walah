@@ -1,7 +1,6 @@
 // Taking payment through MyFatoorah. Server only: it uses two secret keys that must never reach a browser.
-import { createClient } from '@supabase/supabase-js';
+import { serverDb } from './limit';
 import type { Order } from './shop';
-import { SUPABASE_URL } from './supabase';
 
 // Test: https://apitest.myfatoorah.com, live in Kuwait: https://api.myfatoorah.com. No default, so test payments can never pass as real ones by accident.
 const API = process.env.MYFATOORAH_URL;
@@ -18,7 +17,7 @@ type Payment = {
   Amount: { BaseCurrency: string; ValueInBaseCurrency: string };
 };
 
-const orders = () => createClient(SUPABASE_URL, process.env.SUPABASE_SECRET_KEY!, { auth: { persistSession: false, autoRefreshToken: false } }).from('orders');
+const orders = () => serverDb().from('orders');
 
 export async function getOrder(id: string): Promise<Row | null> {
   if (!UUID.test(id)) return null;

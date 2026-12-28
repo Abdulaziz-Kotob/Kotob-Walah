@@ -4,14 +4,14 @@ import Link from 'next/link';
 import KW, { ar } from '@/lib/data';
 import { supabase } from '@/lib/supabase';
 
-type Post = { id: string; book_id: string | null; article_id: string | null; stars: number | null; body: string; name: string; gender: string; age: string; gov: string; created_at: string; books: { title: string } | null };
+type Post = { id: string; book_id: string | null; article_id: string | null; stars: number | null; body: string; name: string; gender: string; age: string; gov: string; created_at: string; book_title: string | null };
 
 /** What one user has told us, taken from their reviews and comments. */
 export default function UserDetails({ id, day }: { id: string; day: (s: string) => string }) {
   const [posts, setPosts] = useState<Post[] | null>(null);
   const [failed, setFailed] = useState(false);
   const load = useCallback(async () => {
-    const { data, error } = await supabase().from('reviews').select('id,book_id,article_id,stars,body,name,gender,age,gov,created_at,books(title)').eq('user_id', id).order('created_at', { ascending: false }).returns<Post[]>();
+    const { data, error } = await supabase().rpc('user_posts', { target: id });
     setFailed(!!error); if (data) setPosts(data);
   }, [id]);
   useEffect(() => { void load(); }, [load]);
@@ -29,7 +29,7 @@ export default function UserDetails({ id, day }: { id: string; day: (s: string) 
       <ul>
         {posts.map((p) => (
           <li key={p.id}>
-            <Link href={p.book_id ? `/book/${p.book_id}` : `/article/${p.article_id}`}>{p.book_id ? p.books?.title ?? 'كتاب' : KW.articles.find((a) => a.id === p.article_id)?.title ?? 'مقالة'}</Link>
+            <Link href={p.book_id ? `/book/${p.book_id}` : `/article/${p.article_id}`}>{p.book_id ? p.book_title ?? 'كتاب' : KW.articles.find((a) => a.id === p.article_id)?.title ?? 'مقالة'}</Link>
             <span className="meta">{p.stars ? `${ar(p.stars)} من ٥، ` : 'تعليق، '}{day(p.created_at)}</span>
             <p>{p.body}</p>
           </li>

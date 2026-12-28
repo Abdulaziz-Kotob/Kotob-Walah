@@ -7,6 +7,7 @@ import type { Book } from '@/lib/data';
 import { SHOP_OPEN } from '@/lib/shop';
 import { supabase, SUPABASE_URL } from '@/lib/supabase';
 import { useAuth } from './Auth';
+import AdminLock from './AdminLock';
 import Bird from './Bird';
 import Frame from './Frame';
 import Orders from './Orders';
@@ -53,7 +54,7 @@ export default function Admin() {
     </div></Frame>
   );
   return (
-    <Frame>
+    <Frame><AdminLock>
       <nav className="admin-tabs" aria-label="أقسام الإدارة">
         {([['books', 'الكتب'], ...(SHOP_OPEN ? [['orders', 'الطلبات']] as const : []), ['users', 'المستخدمون'], ['readers', 'ملخص القرّاء']] as const).map(([k, label]) => <button key={k} type="button" aria-current={tab === k ? 'page' : undefined} onClick={() => setTab(k)}>{label}</button>)}
       </nav>
@@ -62,7 +63,7 @@ export default function Admin() {
       {tab === 'orders' && <Orders />}
       {tab === 'users' && <Users />}
       {tab === 'readers' && <Readers />}
-    </Frame>
+    </AdminLock></Frame>
   );
 }
 

@@ -26,7 +26,7 @@ async function removeReview(item: Item, r: Review, mine: boolean) {
   if (!confirm(mine ? 'حذف ما كتبته؟ لا يمكن التراجع.' : `حذف ما كتبه «${r.name}»؟ لا يمكن التراجع.`)) return;
   const { data, error } = await supabase().from('reviews').delete().eq('id', r.id).select('id');
   await loadReviews(item);
-  toast(error || !data.length ? 'تعذّر الحذف' : 'حُذف');
+  toast(!error && data.length ? 'حُذف' : mine ? 'تعذّر الحذف' : 'تعذّر الحذف. افتح صفحة الإدارة واكتب رمز هاتفك أولاً');
 }
 
 export function ReviewList({ item, empty }: { item: Item; empty: string }) {
@@ -38,7 +38,7 @@ export function ReviewList({ item, empty }: { item: Item; empty: string }) {
     <div className="reviews" id="reviews">
       {!list.length && <div className="state"><Bird /><h3>{'book_id' in item ? 'لا توجد مراجعات بعد' : 'لا توجد تعليقات بعد'}</h3><p>{empty}</p><button type="button" className="btn btn-sun" onClick={focusForm}>اكتب أول {word(item)}</button></div>}
       {list.map((x) => {
-        const mine = x.user_id === user?.id;
+        const mine = !!user && x.mine;
         return (
           <article key={x.id} className={'review' + (mine ? ' mine' : '')}>
             <header><span className="who">{x.name}{mine && ' (أنت)'}</span>{!!x.stars && <Stars n={x.stars} />}</header>
@@ -67,7 +67,7 @@ export function ReviewForm(props: FormProps) {
   const { user, ready } = useAuth();
   const { item } = props, withStars = 'book_id' in item;
   if (!ready) return <div id="write" />;
-  if (user) return <Writer key={user.id} {...props} userId={user.id} />;
+  if (user) return <Writer key={user.id} {...props} />;
   const next = '?next=' + encodeURIComponent('book_id' in item ? `/book/${item.book_id}` : `/article/${item.article_id}`);
   return (
     <div id="write"><div className="form-card sign-in-first"><h2>{props.title}</h2>
@@ -78,9 +78,9 @@ export function ReviewForm(props: FormProps) {
 }
 
 /** Two short steps: the opinion, then who the reader is. */
-function Writer({ item, userId, title, onDone, thanks }: FormProps & { userId: string }) {
+function Writer({ item, title, onDone, thanks }: FormProps) {
   const withStars = 'book_id' in item;
-  const mine = useReviews(item).list?.find((r) => r.user_id === userId);
+  const mine = useReviews(item).list?.find((r) => r.mine);
   const [error, setError] = useState('');
   const saved = useProfile();
   const box = useRef<HTMLDivElement>(null), done = useRef<HTMLDivElement>(null);

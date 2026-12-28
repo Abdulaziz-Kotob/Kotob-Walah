@@ -1,8 +1,7 @@
 'use client';
-// The shop: prices, the basket kept in this browser, and sending an order.
+// The shop: prices, the basket kept in this browser, and sending an order to our server (app/api/order).
 import { useSyncExternalStore } from 'react';
 import { ar } from './data';
-import { supabase } from './supabase';
 
 /** "test": open, but on MyFatoorah's test system: no money moves and no book is sent. "on": real payments. Anything else: hidden. */
 export const SHOP_TEST = process.env.NEXT_PUBLIC_SHOP === 'test';
@@ -84,7 +83,8 @@ export function kuwaitPhone(typed: string) {
 }
 
 /** The database works out the price itself and refuses the order if it differs from the total the reader saw. */
-export async function placeOrder(books: Basket, total: number, buyer: Buyer) {
-  const { data, error } = await supabase().rpc('place_order', { basket: books, expected: total, ...buyer }).single<Pick<Order, 'id' | 'number' | 'total'>>();
-  return { order: data, error };
+export async function placeOrder(books: Basket, total: number, buyer: Buyer, token: string) {
+  const res = await fetch('/api/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ basket: books, expected: total, buyer, token }) }).catch(() => null);
+  const order: Pick<Order, 'id' | 'number' | 'total'> | null = res?.ok ? await res.json().catch(() => null) : null;
+  return { order, status: res?.status ?? 0 };
 }
