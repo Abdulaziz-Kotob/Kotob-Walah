@@ -32,8 +32,6 @@ Every push to `main` updates the live site automatically through Vercel.
 Admins add, edit, reorder, hide and delete books, manage user accounts and appoint other admins at `/admin`. Admins are the accounts listed in the `admins` table;
 row level security in the database refuses book changes from anyone else.
 
-An admin also needs a code from an authenticator app on their phone, connected at `/admin` on the first visit. If the phone is lost, delete that factor in Supabase (Authentication, Users) and connect a new one. An admin who forgot their password opens the emailed link, enters the code at `/admin`, and then goes to `/reset`.
-
 ## The writing helper
 
 At `/write` readers write their own stories, kept in their browser. The helper (`lib/writer.ts`) only suggests: ideas, corrections, other ways to say a sentence. It uses OpenRouter and needs the secret `OPENROUTER_API_KEY`. It asks free models unless `OPENROUTER_TEXT_MODELS` names others (up to three, separated by commas). Questions are counted in the database (`lib/limit.ts`): 30 an hour and 60 a day per visitor, 300 a day for the whole site.
