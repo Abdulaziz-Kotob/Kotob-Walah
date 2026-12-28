@@ -21,7 +21,7 @@ export default async function Page() {
           <Link className="btn btn-sun" href="/write">✨ اكتب قصتك</Link>
         </div></div>
       <Suspense fallback={<ShelfRows books={books} skeleton />}><Shelf books={books} /></Suspense>
-      <div className="search-strip mid"><p><b>تبحث عن كتاب في مكتبة قريبة منك؟</b><br />تصفّح مكتبات الكويت مرتّبة حسب الحروف الهجائية.</p><Link className="btn btn-leaf" href="/shops">ابحث عن مكتبة ←</Link></div>
+      <div className="chess-strip"><div className="strip-card"><p><b>تبحث عن كتاب في مكتبة قريبة منك؟</b><br />تصفّح مكتبات الكويت مرتّبة حسب الحروف الهجائية.</p><Link className="btn btn-leaf" href="/shops">ابحث عن مكتبة ←</Link></div></div>
       <div className="section-title"><h2 id="articles">من المقالات</h2><Link href="/articles">كل المقالات ←</Link></div>
       <ArticleCards />
     </Frame>

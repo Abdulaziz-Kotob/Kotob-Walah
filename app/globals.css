@@ -272,8 +272,10 @@ h3 { font-size: 1.15rem; }
 /* search strip on shelf */
 .search-strip { margin-top: 2rem; display: flex; align-items: center; gap: 1.2rem; padding: 1.2rem 1.4rem; border-radius: var(--radius); background: var(--sky); border: 1px solid #b7d0de; flex-wrap: wrap; }
 .search-strip p { margin: 0; flex: 1; min-width: 220px; }
-.search-strip.mid { flex-direction: column; justify-content: center; text-align: center; gap: .8rem; }
-.search-strip.mid p { flex: none; }
+/* a black and white chessboard with a paper card on it; "round" keeps every square whole */
+.chess-strip { margin-top: 2rem; padding: 28px; border-radius: var(--radius); border: 1px solid #1b1b1b; overflow: hidden; display: flex; justify-content: center; background: conic-gradient(#1b1b1b 25%, #fff 0 50%, #1b1b1b 0 75%, #fff 0) 0 0 / 56px 56px round; }
+.strip-card { background: #fffdf7; border: 1px solid #1b1b1b; border-radius: 10px; padding: 1rem 1.6rem 1.2rem; display: flex; flex-direction: column; align-items: center; text-align: center; gap: .8rem; }
+.strip-card p { margin: 0; }
 
 /* ---------------- Reading and writing a story, full screen ---------------- */
 .story-page { height: 100vh; height: 100dvh; display: flex; flex-direction: column; background: #f3e0c0; }
