@@ -38,21 +38,25 @@ At `/write` readers write their own stories, kept in their browser. The helper (
 
 `node scripts/keys.mjs check` tests the secret keys in `.env.local` without showing them, and `send` saves them in Vercel.
 
-## The shop (hidden for now)
+## The shop
 
-Buy buttons, the basket (`/basket`) and the orders list in `/admin` stay hidden unless `NEXT_PUBLIC_SHOP=on`. Readers pay on MyFatoorah's page (`lib/pay.ts`); our server then asks MyFatoorah itself before an order counts as paid.
+Readers buy from the book pages, fill in the basket (`/basket`) and pay on MyFatoorah's page (`lib/pay.ts`). Our server then asks MyFatoorah itself before an order counts as paid. Orders appear in `/admin`. `NEXT_PUBLIC_SHOP` decides how it runs:
 
-To open it, apply `supabase/migrations/20261227120000_shop.sql` to the database, then set these in Vercel (production only) and publish again:
+| Value | What happens |
+|---|---|
+| `test` | Open, with a notice that it is a test. Only MyFatoorah's test system works: no money moves. **This is how the site runs now.** |
+| `on` | Open for real payments. Only the live system works |
+| anything else | Hidden |
+
+The settings live in Vercel (production):
 
 | Name | Value |
 |---|---|
-| `NEXT_PUBLIC_SHOP` | `on` |
-| `MYFATOORAH_URL` | `https://api.myfatoorah.com` (test: `https://apitest.myfatoorah.com`) |
-| `MYFATOORAH_TOKEN` | the API key from the MyFatoorah account. Secret |
+| `MYFATOORAH_URL` | `https://apitest.myfatoorah.com` for `test`, `https://api.myfatoorah.com` for `on` |
+| `MYFATOORAH_TOKEN` | the matching API key. Secret |
 | `SUPABASE_SECRET_KEY` | the secret key from Supabase. Secret |
-| `SITE_URL` | `https://kotob-walah.com` (only needed for test copies) |
 
-Never use the test address or test key on the live site: test payments would count as real ones.
+Publish again after changing any of them. Test card for KNET: `8888880000000001`, expiry `09/30`, any 4 digits as the PIN.
 
 ## Who can do what
 

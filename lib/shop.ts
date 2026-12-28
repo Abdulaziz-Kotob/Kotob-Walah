@@ -4,8 +4,9 @@ import { useSyncExternalStore } from 'react';
 import { ar } from './data';
 import { supabase } from './supabase';
 
-/** The whole shop stays hidden until online payment works and supabase/migrations/…_shop.sql is applied. */
-export const SHOP_OPEN = process.env.NEXT_PUBLIC_SHOP === 'on';
+/** "test": open, but on MyFatoorah's test system: no money moves and no book is sent. "on": real payments. Anything else: hidden. */
+export const SHOP_TEST = process.env.NEXT_PUBLIC_SHOP === 'test';
+export const SHOP_OPEN = SHOP_TEST || process.env.NEXT_PUBLIC_SHOP === 'on';
 
 /** Fils, like every price here (1 KD = 1000 fils). Charged once per order; place_order in the database adds the same. */
 export const DELIVERY = 1000;
@@ -53,6 +54,9 @@ function save(next: Basket) {
 }
 
 // ---------- the order ----------
+/** Orders from the test system keep its address, so they stay recognisable after the shop opens for real. */
+export const isTest = (o: Pick<Order, 'payment_url'>) => /^https:\/\/demo\./i.test(o.payment_url ?? '');
+
 /** Remembers which order the reader went to pay, so the basket is emptied once, and only for that order. */
 const PAYING = 'kw.paying';
 export function paid(id: string) {
@@ -71,7 +75,7 @@ export async function goPay(id: string) {
 
 export type Buyer = { name: string; phone: string; gov: string; area: string; address: string; notes: string };
 export type Status = 'unpaid' | 'paid' | 'sent' | 'cancelled';
-export type Order = Buyer & { id: string; number: number; created_at: string; items: { id: string; title: string; price: number; qty: number }[]; delivery: number; total: number; status: Status };
+export type Order = Buyer & { id: string; number: number; created_at: string; items: { id: string; title: string; price: number; qty: number }[]; delivery: number; total: number; status: Status; payment_url?: string | null };
 
 /** "+965 ٥٥٥٥ ٥٥٥٥" → "55555555", or null when it is not a Kuwaiti mobile or landline number. */
 export function kuwaitPhone(typed: string) {

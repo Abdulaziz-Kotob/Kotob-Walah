@@ -25,8 +25,8 @@ async function checkWriter(e) {
 
 async function check() {
   if (WRITER_ONLY) return checkWriter(read());
-  const e = read(), live = e.MYFATOORAH_URL === 'https://api.myfatoorah.com';
-  let good = say(live, `MyFatoorah address is the ${live ? 'live one for Kuwait' : 'wrong one for the live site'}`);
+  const e = read(), test = e.NEXT_PUBLIC_SHOP === 'test', right = e.MYFATOORAH_URL === (test ? 'https://apitest.myfatoorah.com' : 'https://api.myfatoorah.com');
+  let good = say(right, `The shop is in ${test ? 'TEST mode (no real money)' : 'REAL mode'} and the MyFatoorah address ${right ? 'matches' : 'does not match it'}`);
   if (!e.MYFATOORAH_TOKEN) good = say(false, 'MYFATOORAH_TOKEN is empty in .env.local');
   else {
     // Lists the ways to pay. It creates no invoice and moves no money.

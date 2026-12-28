@@ -6,7 +6,9 @@ import { SUPABASE_URL } from './supabase';
 // Test: https://apitest.myfatoorah.com, live in Kuwait: https://api.myfatoorah.com. No default, so test payments can never pass as real ones by accident.
 const API = process.env.MYFATOORAH_URL;
 export const SITE = process.env.SITE_URL || 'https://kotob-walah.com';
-export const SHOP_READY = process.env.NEXT_PUBLIC_SHOP === 'on' && !!API && !!process.env.MYFATOORAH_TOKEN && !!process.env.SUPABASE_SECRET_KEY;
+// Test payments only while the shop says it is a test, real ones only when it is really open.
+const RIGHT_SYSTEM = !!API && API === { test: 'https://apitest.myfatoorah.com', on: 'https://api.myfatoorah.com' }[process.env.NEXT_PUBLIC_SHOP ?? ''];
+export const SHOP_READY = RIGHT_SYSTEM && !!process.env.MYFATOORAH_TOKEN && !!process.env.SUPABASE_SECRET_KEY;
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
 type Row = Order & { invoice_id: string | null; payment_url: string | null; payment_expires: string | null };

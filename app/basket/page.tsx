@@ -7,6 +7,6 @@ import { getBooks } from '@/lib/books';
 export const metadata: Metadata = { title: 'سلتك', robots: { index: false } };
 
 export default async function Page() {
-  if (process.env.NEXT_PUBLIC_SHOP !== 'on') notFound();
+  if (!['on', 'test'].includes(process.env.NEXT_PUBLIC_SHOP ?? '')) notFound();
   return <Frame><Checkout books={await getBooks()} /></Frame>;
 }

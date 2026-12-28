@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import { ar } from '@/lib/data';
-import { money, priceLabel, type Order, type Status } from '@/lib/shop';
+import { isTest, money, priceLabel, type Order, type Status } from '@/lib/shop';
 import { supabase } from '@/lib/supabase';
 import Bird from './Bird';
 import { toast } from './Toast';
@@ -41,6 +41,7 @@ export default function Orders() {
           <li key={o.id}>
             <div className="who"><h2>{o.name} (طلب {ar(o.number)})</h2><span>{date.format(new Date(o.created_at))}</span></div>
             <span className={`badge ${STATUS[o.status][1]}`}>{STATUS[o.status][0]}</span>
+            {isTest(o) && <span className="badge s1">تجريبي: لا ترسله</span>}
             <b>{money(o.total)}</b>
             <select className="input order-status" aria-label={`حالة الطلب ${ar(o.number)}`} disabled={busy} value={o.status} onChange={(e) => mark(o, e.target.value as Status)}>
               {(Object.keys(STATUS) as Status[]).map((s) => <option key={s} value={s}>{STATUS[s][0]}</option>)}

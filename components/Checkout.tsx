@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import KW, { ar, type Book } from '@/lib/data';
 import { DELIVERY, goPay, kuwaitPhone, MAX_COPIES, money, placeOrder, priceLabel, setCopies, useBasket, type Buyer } from '@/lib/shop';
 import Bird from './Bird';
+import TestNote from './TestNote';
 
 /** The way to buy, on each book's page. */
 export function BuyButton({ book }: { book: Book }) {
@@ -65,6 +66,7 @@ export default function Checkout({ books }: { books: Book[] }) {
     <>
       <Link className="back" href="/shelf">→ أضف كتاباً آخر</Link>
       <h1>سلتك</h1>
+      <TestNote card />
       <div className="split checkout">
         <section aria-label="الكتب والمبلغ">
           <ul className="admin-list">
