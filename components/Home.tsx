@@ -46,7 +46,7 @@ export default function Home() {
     fit(); document.fonts.ready.then(fit);
     addEventListener('resize', resize);
     // warm up the next page's frame while the reader is reading
-    const warm = setTimeout(() => { new Image().src = '/assets/frame.svg'; }, 1500);
+    const warm = setTimeout(() => { new Image().src = innerWidth > 760 ? '/assets/frame.svg' : '/assets/frame-phone.webp'; }, 1500);
     return () => { removeEventListener('resize', resize); clearTimeout(timer); clearTimeout(warm); };
   }, []);
 

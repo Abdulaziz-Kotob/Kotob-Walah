@@ -450,7 +450,8 @@ textarea.input { min-height: 110px; resize: vertical; line-height: 1.7; }
 @media (max-width: 760px) {
   
   .hero { width: 100%; margin: 0; padding: 3vh 1.2rem 22vh; background: linear-gradient(180deg, rgba(212,230,240,.0), rgba(212,230,240,.72) 18%, rgba(212,230,240,.72) 82%, rgba(212,230,240,0)); }
-  .framed::before { position: absolute; will-change: auto; }
+  /* here the leaves are as long as the page: a small strip that repeats. The full drawing stretched that far takes hundreds of MB, and an iPhone then closes the page */
+  .framed::before { position: absolute; will-change: auto; background: url('/assets/frame-phone.webp') top center / 800px auto repeat-y; }
   .paper { --board: 14px; box-shadow: 0 0 0 1px #1b1b1b inset, 0 0 0 1px #1b1b1b, 0 24px 60px -18px rgba(20, 45, 40, .7); }
   .topbar { padding: .8rem 1rem; flex-wrap: wrap; }
   .nav { margin-inline-start: 0; width: 100%; }
@@ -614,7 +615,7 @@ textarea.input { min-height: 110px; resize: vertical; line-height: 1.7; }
   border-style: solid; border-radius: 2px;
   background-image: url('/assets/paper-grain.webp'), url('/assets/paper-crumple.webp'), var(--sheet);
   background-size: 220px, 900px 700px, auto;
-  border-image: url('/assets/paper-flat.svg') 130 / 36px / 13.3px stretch;
+  border-image: url('/assets/paper-flat.webp') 130 / 36px / 13.3px stretch;
 }
 .page.page .shelf-wrap { --sheet: linear-gradient(180deg, #efe7d6, #e7ddc8); }
 /* each small sheet is creased differently */
@@ -624,7 +625,7 @@ textarea.input { min-height: 110px; resize: vertical; line-height: 1.7; }
 .page.page :is(.shop, .review):nth-child(even) { background-position: 0 0, 640px 150px, 0 0; }
 .page.page :is(.card, .shop, .review, .az-shop):nth-child(3n) { background-position: 0 0, 780px 250px, 0 0; }
 /* under the shelf, a corner lifts off the green on the first and the third card */
-.page.page .green-section .card:nth-child(1) { border-image: url('/assets/paper-lift-tl.svg') 130 / 58px / 21.4px stretch; }
-.page.page .green-section .card:nth-child(3) { border-image: url('/assets/paper-lift-br.svg') 130 / 58px / 21.4px stretch; }
+.page.page .green-section .card:nth-child(1) { border-image: url('/assets/paper-lift-tl.webp') 130 / 58px / 21.4px stretch; }
+.page.page .green-section .card:nth-child(3) { border-image: url('/assets/paper-lift-br.webp') 130 / 58px / 21.4px stretch; }
 .cards { gap: 1.4rem; }
 .reviews, .az-list { gap: 1.1rem; }

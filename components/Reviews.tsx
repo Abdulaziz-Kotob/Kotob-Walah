@@ -26,7 +26,7 @@ async function removeReview(item: Item, r: Review, mine: boolean) {
   if (!confirm(mine ? 'حذف ما كتبته؟ لا يمكن التراجع.' : `حذف ما كتبه «${r.name}»؟ لا يمكن التراجع.`)) return;
   const { data, error } = await supabase().from('reviews').delete().eq('id', r.id).select('id');
   await loadReviews(item);
-  toast(!error && data.length ? 'حُذف' : mine ? 'تعذّر الحذف' : 'تعذّر الحذف. افتح صفحة الإدارة واكتب رمز هاتفك أولاً');
+  toast(!error && data.length ? 'حُذف' : 'تعذّر الحذف');
 }
 
 export function ReviewList({ item, empty }: { item: Item; empty: string }) {
