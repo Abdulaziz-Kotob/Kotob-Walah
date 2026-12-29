@@ -607,8 +607,8 @@ textarea.input { min-height: 110px; resize: vertical; line-height: 1.7; }
 .bars .num { min-width: 5.2em; font-size: .92rem; font-weight: 600; }
 .bars .num small { font-weight: 400; color: var(--ink-2); }
 
-/* ---------------- Sections are sheets of paper taped to the page ---------------- */
-/* slightly crumpled, with a fine grain; each picture in the border holds the shadow and the strips of tape */
+/* ---------------- Sections are sheets of paper lying on the page ---------------- */
+/* slightly crumpled, with a fine grain; the picture in the border holds the shadow */
 .page :is(.shelf-wrap, .card, .search-strip, .green-section, .note, .book-ids, .review, .state, .form-card, .profile-sum, .finder, .shop, .az-shop, .test-note, .suggestions li, .sums, .tiles div, .bars, .admin-list > li) {
   --sheet: linear-gradient(transparent, transparent);
   border-style: solid; border-radius: 2px;
@@ -617,19 +617,14 @@ textarea.input { min-height: 110px; resize: vertical; line-height: 1.7; }
   border-image: url('/assets/paper-flat.svg') 130 / 36px / 13.3px stretch;
 }
 .page.page .shelf-wrap { --sheet: linear-gradient(180deg, #efe7d6, #e7ddc8); }
-/* big sheets: tape on all four corners */
-.page.page :is(.search-strip, .green-section, .form-card, .finder, .state) { border-image: url('/assets/paper-taped.svg') 130 / 80px / 29.5px stretch; }
-.page.page :is(.search-strip, .split > .form-card, .helper) { border-image-source: url('/assets/paper-taped-b.svg'); }
-/* a short strip needs smaller tape to fit its height */
-.page.page .search-strip { border-image-width: 66px; border-image-outset: 24.4px; }
-/* smaller sheets: two strips or one, never where a neighbour has its own, and each creased differently */
-.page.page :is(.card, .note) { border-image: url('/assets/paper-taped-2.svg') 130 / 58px / 21.4px stretch; background-position: 0 0, 130px 90px, 0 0; }
-.page.page .card:nth-child(even) { border-image-source: url('/assets/paper-taped-3.svg'); background-position: 0 0, 520px 380px, 0 0; }
-.page.page :is(.shop, .review) { border-image: url('/assets/paper-taped-4.svg') 130 / 52px / 19.2px stretch; background-position: 0 0, 310px 460px, 0 0; }
-.page.page :is(.shop, .review):nth-child(even) { border-image-source: url('/assets/paper-taped-5.svg'); background-position: 0 0, 640px 150px, 0 0; }
+/* each small sheet is creased differently */
+.page.page :is(.card, .note) { background-position: 0 0, 130px 90px, 0 0; }
+.page.page .card:nth-child(even) { background-position: 0 0, 520px 380px, 0 0; }
+.page.page :is(.shop, .review) { background-position: 0 0, 310px 460px, 0 0; }
+.page.page :is(.shop, .review):nth-child(even) { background-position: 0 0, 640px 150px, 0 0; }
 .page.page :is(.card, .shop, .review, .az-shop):nth-child(3n) { background-position: 0 0, 780px 250px, 0 0; }
-/* under the shelf, a corner without tape lifts off the green on the first and the third card */
-.page.page .green-section .card:nth-child(1) { border-image-source: url('/assets/paper-lift-tl.svg'); }
-.page.page .green-section .card:nth-child(3) { border-image-source: url('/assets/paper-lift-br.svg'); }
+/* under the shelf, a corner lifts off the green on the first and the third card */
+.page.page .green-section .card:nth-child(1) { border-image: url('/assets/paper-lift-tl.svg') 130 / 58px / 21.4px stretch; }
+.page.page .green-section .card:nth-child(3) { border-image: url('/assets/paper-lift-br.svg') 130 / 58px / 21.4px stretch; }
 .cards { gap: 1.4rem; }
 .reviews, .az-list { gap: 1.1rem; }
