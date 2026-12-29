@@ -574,9 +574,12 @@ textarea.input { min-height: 110px; resize: vertical; line-height: 1.7; }
 
 /* ---------------- Reviews from signed-in readers ---------------- */
 .review p { overflow-wrap: anywhere; white-space: pre-line; }
-.review-foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.review-del { border: 0; background: none; cursor: pointer; color: var(--bad); font-size: .85rem; padding: .45rem .7rem; border-radius: 8px; }
+.review-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .3rem 1rem; }
+.review-del { border: 1px solid currentColor; background: none; cursor: pointer; color: var(--bad); font-size: .95rem; min-width: 64px; min-height: 44px; padding: .45rem .9rem; border-radius: 10px; }
 .review-del:hover { background: var(--bad-bg); }
+.review-sure { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: .4rem; }
+.review-sure p { flex-basis: 100%; margin: 0; font-weight: 600; color: var(--bad); }
+.btn-del { background: var(--bad); color: #fff; }
 .average { color: var(--ink); }
 .sign-in-first p { color: var(--ink-2); margin: .6rem 0 1.1rem; }
 .sign-in-first .actions { margin-top: 0; }

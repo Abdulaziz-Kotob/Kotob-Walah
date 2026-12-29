@@ -22,11 +22,24 @@ function Stars({ n }: { n: number }) {
 const date = new Intl.DateTimeFormat('ar-KW-u-nu-arab', { dateStyle: 'medium', timeZone: 'Asia/Kuwait' });
 const word = (item: Item) => 'book_id' in item ? 'مراجعة' : 'تعليق';
 
-async function removeReview(item: Item, r: Review, mine: boolean) {
-  if (!confirm(mine ? 'حذف ما كتبته؟ لا يمكن التراجع.' : `حذف ما كتبه «${r.name}»؟ لا يمكن التراجع.`)) return;
-  const { data, error } = await supabase().from('reviews').delete().eq('id', r.id).select('id');
-  await loadReviews(item);
-  toast(!error && data.length ? 'حُذف' : 'تعذّر الحذف');
+/** Asks on the page itself: a phone can hide or cancel the browser's own pop-up without a word. */
+function Remove({ item, r, mine }: { item: Item; r: Review; mine: boolean }) {
+  const [at, setAt] = useState<'idle' | 'sure' | 'busy'>('idle');
+  async function remove() {
+    setAt('busy');
+    const { data, error } = await supabase().from('reviews').delete().eq('id', r.id).select('id');
+    toast(!error && data.length ? 'حُذف' : 'تعذّر الحذف. تأكد من الإنترنت ومن أنك ما زلت مسجّل الدخول');
+    setAt('idle');
+    await loadReviews(item);
+  }
+  if (at === 'idle') return <button type="button" className="review-del" aria-label={`احذف ما كتبه ${r.name}`} onClick={() => setAt('sure')}>حذف</button>;
+  return (
+    <div className="review-sure" role="group" aria-label="تأكيد الحذف">
+      <p>{mine ? 'حذف ما كتبته؟' : `حذف ما كتبه «${r.name}»؟`} لا يمكن التراجع.</p>
+      <button type="button" className="btn btn-del" disabled={at === 'busy'} onClick={remove}>{at === 'busy' ? 'جارٍ الحذف…' : 'نعم، احذف'}</button>
+      <button type="button" className="btn btn-ghost" autoFocus disabled={at === 'busy'} onClick={() => setAt('idle')}>لا</button>
+    </div>
+  );
 }
 
 export function ReviewList({ item, empty }: { item: Item; empty: string }) {
@@ -44,7 +57,7 @@ export function ReviewList({ item, empty }: { item: Item; empty: string }) {
             <header><span className="who">{x.name}{mine && ' (أنت)'}</span>{!!x.stars && <Stars n={x.stars} />}</header>
             <p>{x.body}</p>
             <div className="review-foot"><span className="meta">{[x.gender, x.age, x.gov, date.format(new Date(x.created_at))].join('، ')}</span>
-              {(mine || admin) && <button type="button" className="review-del" aria-label={`احذف ما كتبه ${x.name}`} onClick={() => removeReview(item, x, mine)}>حذف</button>}</div>
+              {(mine || admin) && <Remove item={item} r={x} mine={mine} />}</div>
           </article>
         );
       })}
