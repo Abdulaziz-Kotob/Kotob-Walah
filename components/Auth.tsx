@@ -42,7 +42,8 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
   useEffect(() => {
     // Links from the first version of the site looked like /#/book/b1
     // A second slash would lead to another website, so only our own pages count.
-    if (/^#\/[^/\\]/.test(location.hash)) router.replace(location.hash.slice(1));
+    // An old sign-in address remembered by a phone stays on the front page (see StartAtFront).
+    if (/^#\/(?!login\/?$)[^/\\]/.test(location.hash)) router.replace(location.hash.slice(1));
     let live = true, off = () => {};
     start().then((s) => {
       if (!live) return;

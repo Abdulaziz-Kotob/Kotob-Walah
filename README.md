@@ -27,6 +27,8 @@ Then open http://localhost:3000.
 
 Every push to `main` updates the live site automatically through Vercel.
 
+Search engines are asked to skip the sign-in pages (`robots` in each page). `public/61451d1ee6f76eb32097e3f3ae582b0c.txt` is a public key, not a secret: it proves to Bing (IndexNow) that a note about changed pages comes from us.
+
 ## Managing books
 
 Admins add, edit, reorder, hide and delete books, manage user accounts and appoint other admins at `/admin`. Admins are the accounts listed in the `admins` table;
