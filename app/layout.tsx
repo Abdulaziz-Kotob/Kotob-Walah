@@ -12,7 +12,7 @@ const playpen = Playpen_Sans_Arabic({ subsets: ['arabic', 'latin'], variable: '-
 export const metadata: Metadata = {
   title: { default: 'كتب وله', template: '%s | كتب وله' },
   description: 'دار كتب وله: إصداراتنا، رأي الناشر في كل كتاب، مراجعات القرّاء، والبحث عن الكتاب في مكتبات الكويت.',
-  icons: '/assets/logo.png',
+  icons: { icon: '/assets/logo.png', apple: '/assets/icon-180.png' },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
