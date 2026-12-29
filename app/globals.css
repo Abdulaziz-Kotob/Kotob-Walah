@@ -556,6 +556,7 @@ textarea.input { min-height: 110px; resize: vertical; line-height: 1.7; }
 .suggestions ins { text-decoration: none; }
 .suggestions del { color: var(--bad); }
 .suggestions .opt { display: block; }
+.suggestions .use-btn { display: block; margin-top: .5rem; min-height: 44px; }
 @media (max-width: 900px) { .writer { grid-template-columns: 1fr; } .writer .story-text { min-height: 38vh; } .helper { max-height: none; } }
 
 /* ---------------- Basket and orders ---------------- */

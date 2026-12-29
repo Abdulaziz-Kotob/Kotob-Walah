@@ -44,7 +44,16 @@ export default function Writer() {
     else setError(reply?.error ?? 'تأكد من الإنترنت ثم حاول مجدداً.');
     setBusy(null);
   }
+  /** An idea goes on a new line at the end, for the writer to change or carry on from. */
+  function addIdea(s: Suggestion) {
+    const next = story.trim() ? `${story.trimEnd()}\n${s.to}` : s.to;
+    if (next.length > MAX) { toast('قصتك طويلة ولا تتسع للمزيد'); return; }
+    setStory(next);
+    setAnswer({ ...answer!, list: answer!.list.filter((x) => x !== s) });
+    toast('أُضيفت الفكرة إلى آخر قصتك');
+  }
   function use(s: Suggestion) {
+    if (answer!.kind === 'ideas') { addIdea(s); return; }
     const from = answer!.kind === 'fix' ? s.from! : answer!.sentence;
     if (!story.includes(from)) { toast('تغيّرت هذه الجملة في قصتك'); return; }
     setStory(story.replace(from, () => s.to));
@@ -74,13 +83,13 @@ export default function Writer() {
         <div aria-live="polite">
           {busy && <div className="loading"><Bird className="hop" style={{ width: 70, height: 46 }} /><span>{HELP[busy].busy}</span></div>}
           {error && <div className="auth-msg">{error}</div>}
-          {answer && <>
+          {answer && (answer.kind === 'fix' || answer.list.length > 0) && <>
             <h3>{HELP[answer.kind].title}</h3>
             {answer.kind === 'better' && <p className="opt">جملتك: {answer.sentence}</p>}
             {!answer.list.length && <p>لم يجد المساعد أخطاء أخرى. أحسنت!</p>}
             <ul className="suggestions">{answer.list.map((s, i) => (
               <li key={i}>{s.from && <><del>{s.from}</del> ← </>}<ins>{s.to}</ins>{s.why && <span className="opt">{s.why}</span>}
-                {answer.kind !== 'ideas' && <button type="button" className="text-btn" onClick={() => use(s)}>استخدمها</button>}</li>
+                <button type="button" className="btn btn-ghost use-btn" onClick={() => use(s)}>{answer.kind === 'ideas' ? 'أضفها إلى قصتي' : 'استخدمها'}</button></li>
             ))}</ul>
           </>}
         </div>
