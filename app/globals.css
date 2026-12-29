@@ -542,6 +542,8 @@ textarea.input { min-height: 110px; resize: vertical; line-height: 1.7; }
 .test-note p { margin: .2rem 0 0; color: inherit; }
 
 /* ---------------- Writing page ---------------- */
+.make-book { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.4rem; position: static; }
+.make-book p { margin: .3rem 0 0; }
 .writer { display: grid; grid-template-columns: 1.5fr 1fr; gap: 1.4rem; align-items: start; }
 .writer .form-card:first-child { position: static; }
 .writer .opt { color: var(--ink-2); font-size: .82rem; }
@@ -556,8 +558,7 @@ textarea.input { min-height: 110px; resize: vertical; line-height: 1.7; }
 .suggestions ins { text-decoration: none; }
 .suggestions del { color: var(--bad); }
 .suggestions .opt { display: block; }
-.use-btns { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
-.wrote { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: 1rem; }
+.suggestions .use-btn { display: block; margin-top: .5rem; min-height: 44px; }
 @media (max-width: 900px) { .writer { grid-template-columns: 1fr; } .writer .story-text { min-height: 38vh; } .helper { max-height: none; } }
 
 /* ---------------- Basket and orders ---------------- */
