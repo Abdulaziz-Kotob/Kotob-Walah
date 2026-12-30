@@ -12,6 +12,7 @@ import TestNote from './TestNote';
 export function BuyButton({ book }: { book: Book }) {
   const router = useRouter(), basket = useBasket();
   if (book.price == null) return null;
+  if (book.sold_out) return <button type="button" className="btn buy sold-out" disabled><span>نفدت الكمية</span> <b>غير متوفر حالياً</b></button>;
   const buy = () => { if (!basket[book.id]) setCopies(book.id, 1); router.push('/basket'); };
   return <button type="button" className="btn btn-sun buy" onClick={buy}>{basket[book.id] ? 'في سلتك: أكمل الدفع ←' : <><span>{book.price ? 'اشتر الكتاب' : 'اطلب نسختك'}</span> <b>{priceLabel(book.price)}</b></>}</button>;
 }
@@ -22,7 +23,8 @@ type Needed = keyof typeof MISSING;
 
 export default function Checkout({ books }: { books: Book[] }) {
   const router = useRouter(), basket = useBasket();
-  const lines = books.flatMap((b) => b.price != null && basket[b.id] ? [{ ...b, price: b.price, copies: b.price ? basket[b.id] : 1 }] : []);
+  const gone = books.filter((b) => b.price != null && b.sold_out && basket[b.id]);
+  const lines = books.flatMap((b) => b.price != null && !b.sold_out && basket[b.id] ? [{ ...b, price: b.price, copies: b.price ? basket[b.id] : 1 }] : []);
   const sum = lines.reduce((n, l) => n + l.price * l.copies, 0), total = sum + DELIVERY;
   const [who, setWho] = useState(NOBODY);
   const [bad, setBad] = useState<Needed[]>([]);
@@ -64,12 +66,14 @@ export default function Checkout({ books }: { books: Book[] }) {
     if (!await goPay(order.id)) router.push(`/order/${order.id}`);
   }
 
-  if (!lines.length) return <div className="state"><Bird /><h1 style={{ fontSize: '1.6rem' }}>سلتك فارغة</h1><p>اختر كتاباً من الرف، ثم اضغط زر الشراء في صفحته.</p><Link className="btn btn-sun" href="/shelf">إلى رفّ الكتب</Link></div>;
+  const soldOut = !!gone.length && <p className="auth-msg" role="status">نفدت كمية {gone.map((b) => `«${b.title}»`).join(' و')}، فلن يدخل في طلبك.</p>;
+  if (!lines.length) return <div className="state"><Bird /><h1 style={{ fontSize: '1.6rem' }}>سلتك فارغة</h1>{soldOut}<p>اختر كتاباً من الرف، ثم اضغط زر الشراء في صفحته.</p><Link className="btn btn-sun" href="/shelf">إلى رفّ الكتب</Link></div>;
   return (
     <>
       <Link className="back" href="/shelf">→ أضف كتاباً آخر</Link>
       <h1>سلتك</h1>
       <TestNote card />
+      {soldOut}
       <div className="split checkout">
         <section aria-label="الكتب والمبلغ">
           <ul className="admin-list">

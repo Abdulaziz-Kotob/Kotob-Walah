@@ -111,7 +111,7 @@ function Books() {
         {books?.map((b, i) => (
           <li key={b.id}>
             {b.cover ? <img src={b.cover} alt="" /> : <span className="no-cover" style={{ background: b.color }} />}
-            <div className="who"><h2>{b.title}</h2><span>{b.author || 'بلا مؤلف'}{!b.published && <span className="badge s0">مخفي</span>}</span></div>
+            <div className="who"><h2>{b.title}</h2><span>{b.author || 'بلا مؤلف'}{!b.published && <span className="badge s0">مخفي</span>}{SHOP_OPEN && b.sold_out && <span className="badge s1">نفدت الكمية</span>}</span></div>
             <div className="tools">
               <button type="button" aria-label={`قدّم «${b.title}»`} disabled={busy || !i} onClick={() => move(i, -1)}>↑</button>
               <button type="button" aria-label={`أخّر «${b.title}»`} disabled={busy || i === books.length - 1} onClick={() => move(i, 1)}>↓</button>
@@ -166,7 +166,7 @@ function BookForm({ start, onClose, onSaved }: { start: Draft; onClose: () => vo
       const row = {
         title: d.title.trim(), author: d.author.trim(), genre: d.genre.trim(), tagline: d.tagline.trim(), pages: d.pages, year: d.year, deposit_no: d.deposit_no.trim(), isbn: d.isbn.trim(), review: d.review.trim(),
         cover: uploaded ?? d.cover, color: d.color, style: d.style, dark: darkText(d.style, d.color), position: d.position, published: d.published,
-        ...(SHOP_OPEN && { price: d.price ?? null }),
+        ...(SHOP_OPEN && { price: d.price ?? null, sold_out: !!d.sold_out }),
       };
       const { data, error } = await (d.id ? db.from('books').update(row).eq('id', d.id) : db.from('books').insert(row)).select('id');
       if (error || !data.length) throw error ?? new Error('not saved');
@@ -189,7 +189,8 @@ function BookForm({ start, onClose, onSaved }: { start: Draft; onClose: () => vo
           <div className="two">{number('pages', 'عدد الصفحات', 1, 10000)}{number('year', 'سنة النشر', 1900, 2100)}</div>
           <div className="two">{text('deposit_no', 'رقم الإيداع', 60, true, 'ltr')}{text('isbn', 'ردمك', 60, true, 'ltr')}</div>
           {SHOP_OPEN && <div className="field"><label htmlFor="price">السعر بالدينار <span className="opt">(اختياري)</span></label>
-            <input className="input" id="price" type="number" min={0} max={1000} step={0.001} dir="ltr" value={d.price == null ? '' : d.price / 1000} onChange={(e) => set('price', e.target.value ? Math.round(+e.target.value * 1000) : null)} /><p className="help">اكتب 0 إذا كان مجانياً. اتركه فارغاً إذا لم يكن للبيع. التوصيل يُضاف عند الدفع.</p></div>}
+            <input className="input" id="price" type="number" min={0} max={1000} step={0.001} dir="ltr" value={d.price == null ? '' : d.price / 1000} onChange={(e) => set('price', e.target.value ? Math.round(+e.target.value * 1000) : null)} /><p className="help">اكتب 0 إذا كان مجانياً. اتركه فارغاً إذا لم يكن للبيع. التوصيل يُضاف عند الدفع.</p>
+            <label className="check"><input type="checkbox" checked={!!d.sold_out} onChange={(e) => set('sold_out', e.target.checked)} /> نفدت الكمية (يتوقف الطلب، ويظهر ذلك على زر الشراء)</label></div>}
           {text('tagline', 'جملة تعريفية', 300)}
           <div className="field"><label htmlFor="review">رأي الناشر</label>
             <textarea className="input" id="review" rows={7} maxLength={10000} value={d.review} onChange={(e) => set('review', e.target.value)} /><p className="help">كل سطر جديد يظهر كفقرة.</p></div>

@@ -4,6 +4,7 @@ export type Book = {
   id: string; title: string; author: string; genre: string; tagline: string; pages: number | null; year: number | null;
   deposit_no: string; isbn: string;
   price?: number | null; // fils; 0 = free, empty = not for sale. The column comes with the shop (see lib/shop.ts)
+  sold_out?: boolean; // for sale, but no copies left: the buy button says so and orders are refused
   review: string; // one paragraph per line
   cover: string | null; mark: string | null; color: string; style: 'plain' | 'stripes' | 'lines' | 'blue' | 'taped'; dark: boolean;
   h: number; w: number; position: number; published: boolean;

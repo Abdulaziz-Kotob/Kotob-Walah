@@ -563,6 +563,8 @@ textarea.input { min-height: 110px; resize: vertical; line-height: 1.7; }
 
 /* ---------------- Basket and orders ---------------- */
 .buy { flex-direction: column; gap: 0; line-height: 1.5; }
+.btn.sold-out { background: #eeeae2; border: 1.5px dashed #b8ad95; color: #5f5b52; opacity: 1; cursor: not-allowed; }
+.sold-out b { font-size: .85rem; font-weight: 400; }
 .checkout { margin-top: 1.2rem; }
 .checkout .admin-list output { min-width: 1.8em; align-self: center; text-align: center; font-weight: 600; }
 .checkout .admin-list a { text-decoration: none; }
