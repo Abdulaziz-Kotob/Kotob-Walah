@@ -1,4 +1,4 @@
-// Sample articles and bookshops for the prototype. The books live in the database; see lib/books.ts.
+// Sample articles for the prototype. The books and bookshops live in the database; see lib/books.ts.
 /** A row of the books table. */
 export type Book = {
   id: string; title: string; author: string; genre: string; tagline: string; pages: number | null; year: number | null;
@@ -10,11 +10,12 @@ export type Book = {
   h: number; w: number; position: number; published: boolean;
 };
 export type Article = { id: string; title: string; date: string; mins: number; body: string[] };
-export type Shop = { id: string; name: string; area: string; gov: string; hours: string };
+/** A row of the shops table, with the books it has (rows of shop_books). */
+export type Shop = { id: string; name: string; area: string; gov: string; hours: string; stock: { book_id: string; level: number }[] };
 
 const KW: {
   mission: string[]; articles: Article[]; governorates: string[]; nationalities: string[];
-  ages: string[]; shops: Shop[];
+  ages: string[];
 } = {
   mission: [
     'لا أتذكر كم كنت أبلغ من العمر في ذلك الحين ...',
@@ -54,38 +55,15 @@ const KW: {
   nationalities: ['كويتي/ة', 'سعودي/ة', 'بحريني/ة', 'قطري/ة', 'إماراتي/ة', 'عُماني/ة', 'مصري/ة', 'أردني/ة',
     'لبناني/ة', 'سوري/ة', 'فلسطيني/ة', 'عراقي/ة', 'يمني/ة', 'سوداني/ة', 'مغربي/ة', 'تونسي/ة', 'جزائري/ة', 'هندي/ة', 'باكستاني/ة', 'فلبيني/ة', 'أخرى'],
 
-  ages: ['أقل من ١٨', '١٨–٢٤', '٢٥–٣٤', '٣٥–٤٤', '٤٥–٥٤', '٥٥ فأكثر'],
-
-  // Al-Jahra has no bookshop on purpose: it shows the empty state.
-  shops: [
-    { id: 's1', name: 'مكتبة الورّاق', area: 'السالمية', gov: 'حولي', hours: '٩ ص – ١٠ م' },
-    { id: 's2', name: 'دار الحكايا', area: 'الشويخ', gov: 'العاصمة', hours: '١٠ ص – ١٠ م' },
-    { id: 's3', name: 'رفّ المدينة', area: 'القبلة', gov: 'العاصمة', hours: '٩ ص – ٩ م' },
-    { id: 's4', name: 'مكتبة النوير', area: 'الفحيحيل', gov: 'الأحمدي', hours: '٤ م – ١١ م' },
-    { id: 's5', name: 'بيت القرّاء', area: 'الجابرية', gov: 'حولي', hours: '١٠ ص – ١١ م' },
-    { id: 's6', name: 'مكتبة الزرزور', area: 'خيطان', gov: 'الفروانية', hours: '٩ ص – ١٠ م' },
-    { id: 's7', name: 'كتب الصباح', area: 'صباح السالم', gov: 'مبارك الكبير', hours: '١٠ ص – ١٠ م' },
-    { id: 's8', name: 'مكتبة القلم الأزرق', area: 'العارضية', gov: 'الفروانية', hours: '٤ م – ١٠ م' },
-    { id: 's9', name: 'ركن الكينا', area: 'المنقف', gov: 'الأحمدي', hours: '١٠ ص – ٩ م' },
-    { id: 's10', name: 'أوراق الخليج', area: 'الشرق', gov: 'العاصمة', hours: '٩ ص – ٩ م' },
-    { id: 's11', name: 'سنابل للكتب', area: 'الرميثية', gov: 'حولي', hours: '١٠ ص – ١٠ م' },
-    { id: 's12', name: 'حكايا الصغار', area: 'الفروانية', gov: 'الفروانية', hours: '٤ م – ١٠ م' },
-    { id: 's13', name: 'تاء الحكاية', area: 'العدان', gov: 'مبارك الكبير', hours: '١٠ ص – ١٠ م' },
-    { id: 's14', name: 'فنار الكتب', area: 'أبو حليفة', gov: 'الأحمدي', hours: '٩ ص – ١١ م' },
-    { id: 's15', name: 'نون والقلم', area: 'كيفان', gov: 'العاصمة', hours: '١٠ ص – ٩ م' }
-  ]
+  ages: ['أقل من ١٨', '١٨–٢٤', '٢٥–٣٤', '٣٥–٤٤', '٤٥–٥٤', '٥٥ فأكثر']
 };
 
 export default KW;
 
 export const STOCK = ['غير متوفر حالياً', 'نسخ قليلة', 'متوفر'];
 
-// Stock level of a book in a shop: 2 = available, 1 = few copies, 0 = not available.
-export function stock(shopId: string, bookId: string) {
-  const s = parseInt(shopId.slice(1), 10), b = parseInt(bookId.slice(1), 10);
-  const v = (s * 7 + b * 3 + s * b) % 5;
-  return v >= 3 ? 2 : v === 2 ? 1 : 0;
-}
+/** A book in a shop: 2 = available, 1 = few copies, 0 = not available. */
+export const level = (shop: Shop, bookId: string) => shop.stock.find((x) => x.book_id === bookId)?.level ?? 0;
 
 /** Arabic-Indic digits */
 export const ar = (n: number | string) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]);

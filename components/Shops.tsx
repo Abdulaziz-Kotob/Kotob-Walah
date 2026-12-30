@@ -1,18 +1,17 @@
 'use client';
 import { useRef, useState } from 'react';
 import Link from 'next/link';
-import KW, { ar, STOCK, stock, type Book, type Shop } from '@/lib/data';
+import { ar, level, STOCK, type Book, type Shop } from '@/lib/data';
 import Bird from './Bird';
 
-const sorted = [...KW.shops].sort((a, b) => a.name.localeCompare(b.name, 'ar'));
 const firstLetter = (name: string) => name.trim().charAt(0).replace(/[أإآ]/, 'ا');
 
 /** Bookshops in Kuwait, A to Z. */
-export default function Shops({ books }: { books: Book[] }) {
+export default function Shops({ books, shops }: { books: Book[]; shops: Shop[] }) {
   const [text, setText] = useState('');
   const input = useRef<HTMLInputElement>(null);
   const q = text.trim();
-  const list = sorted.filter((s) => !q || `${s.name} ${s.area} ${s.gov}`.includes(q));
+  const list = [...shops].sort((a, b) => a.name.localeCompare(b.name, 'ar')).filter((s) => !q || `${s.name} ${s.area} ${s.gov}`.includes(q));
   const groups: { l: string; items: Shop[] }[] = [];
   for (const s of list) {
     const l = firstLetter(s.name);
@@ -30,11 +29,11 @@ export default function Shops({ books }: { books: Book[] }) {
       {groups.map(({ l, items }) => (
         <section key={l} className="az-group" id={`letter-${l}`}><h2 className="az-letter">{l}</h2><div className="az-list">
           {items.map((s) => {
-            const have = books.filter((b) => stock(s.id, b.id) > 0);
+            const have = books.filter((b) => level(s, b.id) > 0);
             return (
               <details key={s.id} className="az-shop">
-                <summary><span className="az-name">{s.name}</span><span className="where">{s.area}، {s.gov}، {s.hours}</span><span className="az-more">{ar(have.length)} من كتبنا هنا</span></summary>
-                <ul>{have.map((b) => <li key={b.id}><Link href={`/book/${b.id}`}>{b.title}</Link><span className={`badge s${stock(s.id, b.id)}`}>{STOCK[stock(s.id, b.id)]}</span></li>)}</ul>
+                <summary><span className="az-name">{s.name}</span><span className="where">{[s.area, s.gov, s.hours].filter(Boolean).join('، ')}</span><span className="az-more">{ar(have.length)} من كتبنا هنا</span></summary>
+                <ul>{have.map((b) => <li key={b.id}><Link href={`/book/${b.id}`}>{b.title}</Link><span className={`badge s${level(s, b.id)}`}>{STOCK[level(s, b.id)]}</span></li>)}</ul>
               </details>
             );
           })}

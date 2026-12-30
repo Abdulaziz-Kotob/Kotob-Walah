@@ -8,6 +8,7 @@ import { SHOP_OPEN } from '@/lib/shop';
 import { supabase, SUPABASE_URL } from '@/lib/supabase';
 import { useAuth } from './Auth';
 import Bird from './Bird';
+import BookShops from './BookShops';
 import Frame from './Frame';
 import Orders from './Orders';
 import { toast } from './Toast';
@@ -71,6 +72,7 @@ function Books() {
   const [books, setBooks] = useState<Book[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [editing, setEditing] = useState<Draft | null>(null);
+  const [stocking, setStocking] = useState<Book | null>(null);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
@@ -100,6 +102,7 @@ function Books() {
   }
 
   if (editing) return <BookForm start={editing} onClose={() => setEditing(null)} onSaved={async (t) => { await changed(t); setEditing(null); }} />;
+  if (stocking) return <BookShops book={stocking} onClose={() => setStocking(null)} onSaved={changed} />;
   if (failed) return <div className="state error"><Bird /><h3>تعذّر تحميل الكتب</h3><p>تأكد من الإنترنت ثم حاول مجدداً.</p><button type="button" className="btn btn-sun" onClick={load}>حاول مجدداً</button></div>;
   return (
     <>
@@ -116,6 +119,7 @@ function Books() {
               <button type="button" aria-label={`قدّم «${b.title}»`} disabled={busy || !i} onClick={() => move(i, -1)}>↑</button>
               <button type="button" aria-label={`أخّر «${b.title}»`} disabled={busy || i === books.length - 1} onClick={() => move(i, 1)}>↓</button>
               <button type="button" disabled={busy} onClick={() => setEditing(b)}>تعديل</button>
+              <button type="button" disabled={busy} aria-label={`المكتبات التي يتوفر فيها «${b.title}»`} onClick={() => setStocking(b)}>المكتبات</button>
               <button type="button" className="danger" disabled={busy} onClick={() => remove(b)}>حذف</button>
             </div>
           </li>

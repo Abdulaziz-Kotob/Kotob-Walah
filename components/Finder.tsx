@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import KW, { ar, STOCK, stock, type Book } from '@/lib/data';
+import KW, { ar, level, STOCK, type Book, type Shop } from '@/lib/data';
 import { useProfile } from '@/lib/reader';
 import Bird from './Bird';
 import Frame from './Frame';
@@ -9,7 +9,7 @@ import Frame from './Frame';
 type Search = { bookId: string; gov: number; q: string };
 
 /** Trace a book to a bookshop. */
-export default function Finder({ books, bookId, gov: fromUrl, error }: { books: Book[]; bookId: string; gov?: number; error: boolean }) {
+export default function Finder({ books, shops, bookId, gov: fromUrl, error }: { books: Book[]; shops: Shop[]; bookId: string; gov?: number; error: boolean }) {
   const profile = useProfile();
   const start = books.find((b) => b.id === bookId);
   const [book, setBook] = useState(bookId);
@@ -53,16 +53,16 @@ export default function Finder({ books, bookId, gov: fromUrl, error }: { books: 
       <div aria-live="polite">
         {shown?.key !== key ? <div className="loading"><Bird className="hop" style={{ width: 70, height: 46 }} /><div className="dots"><i /><i /><i /></div><span>نبحث في رفوف المكتبات…</span></div>
           : !shown.ok ? <div className="state error" style={{ marginTop: '1.4rem' }}><Bird /><h3>تعذّر الوصول إلى المكتبات</h3><p>يبدو أن الاتصال انقطع. تأكد من الإنترنت ثم حاول مجدداً؛ لن تفقد اختياراتك.</p><button type="button" className="btn btn-sun" onClick={() => { setFailing(false); search(); }}>حاول مجدداً</button></div>
-          : <Results s={shown.s} b={books.find((b) => b.id === shown.s.bookId)} near={profile?.gov} widen={() => { if (gov >= 0) { setPicked(-1); search(); } else { setQ(''); search(''); } }} />}
+          : <Results s={shown.s} shops={shops} b={books.find((b) => b.id === shown.s.bookId)} near={profile?.gov} widen={() => { if (gov >= 0) { setPicked(-1); search(); } else { setQ(''); search(''); } }} />}
       </div>
     </Frame>
   );
 }
 
-function Results({ s, b, near, widen }: { s: Search; b?: Book; near?: string; widen: () => void }) {
+function Results({ s, shops, b, near, widen }: { s: Search; shops: Shop[]; b?: Book; near?: string; widen: () => void }) {
   const gov = KW.governorates[s.gov], place = gov ?? 'كل الكويت';
-  const list = KW.shops.filter((x) => (!gov || x.gov === gov) && (!s.q || `${x.name} ${x.area} ${x.gov}`.includes(s.q)))
-    .map((shop) => ({ shop, k: b ? stock(shop.id, b.id) : -1 }));
+  const list = shops.filter((x) => (!gov || x.gov === gov) && (!s.q || `${x.name} ${x.area} ${x.gov}`.includes(s.q)))
+    .map((shop) => ({ shop, k: b ? level(shop, b.id) : -1 }));
   if (b) list.sort((x, y) => y.k - x.k);
   const have = list.filter((x) => x.k > 0).length;
 
@@ -79,7 +79,7 @@ function Results({ s, b, near, widen }: { s: Search; b?: Book; near?: string; wi
         {list.map(({ shop, k }) => (
           <article key={shop.id} className={'shop' + (shop.gov === near && k !== 0 ? ' near' : '')}>
             {shop.gov === near && <span className="near-tag">قريبة منك</span>}
-            <h3>{shop.name}</h3><span className="where">{shop.area}، {shop.gov}، {shop.hours}</span>
+            <h3>{shop.name}</h3><span className="where">{[shop.area, shop.gov, shop.hours].filter(Boolean).join('، ')}</span>
             {k >= 0 && <span className={`badge s${k}`}>{STOCK[k]}</span>}
           </article>
         ))}
