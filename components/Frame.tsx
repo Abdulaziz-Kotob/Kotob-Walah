@@ -32,11 +32,12 @@ function stepHref(k: string, bookId?: string) {
 }
 
 /** Where the reader is on the journey. */
-function Trail({ now, bookId }: { now: Step; bookId?: string }) {
-  const idx = STEPS.findIndex((s) => s.k === now);
+function Trail({ now, bookId, noFind }: { now: Step; bookId?: string; noFind?: boolean }) {
+  const steps = noFind ? STEPS.filter((s) => s.k !== 'find') : STEPS;
+  const idx = steps.findIndex((s) => s.k === now);
   return (
     <ol className="trail" aria-label="مسارك في الموقع">
-      {STEPS.map((s, i) => {
+      {steps.map((s, i) => {
         const href = stepHref(s.k, bookId);
         return (
           <li key={s.k} className={i < idx ? 'done' : i === idx ? 'now' : ''}>
@@ -63,7 +64,7 @@ function BasketLink() {
 }
 
 /** The paper sheet, header and footer around every page but the home page. */
-export default function Frame({ section, step, bookId, children }: { section?: Section; step?: Step; bookId?: string; children: React.ReactNode }) {
+export default function Frame({ section, step, bookId, noFind, children }: { section?: Section; step?: Step; bookId?: string; noFind?: boolean; children: React.ReactNode }) {
   return (
     <div className="framed view"><div className="paper">
       <header className="topbar">
@@ -74,7 +75,7 @@ export default function Frame({ section, step, bookId, children }: { section?: S
           <Account />
         </nav>
       </header>
-      {step && <Trail now={step} bookId={bookId} />}
+      {step && <Trail now={step} bookId={bookId} noFind={noFind} />}
       <main id="main" className="page">{children}</main>
       <footer className="foot">
         <span>المكتبات والمقالات هنا أمثلة تجريبية للعرض. تحتاج إلى حساب للتقييم والتعليق فقط.</span>

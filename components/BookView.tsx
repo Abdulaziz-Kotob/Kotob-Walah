@@ -24,8 +24,9 @@ export default function BookView({ book: b }: { book: Book }) {
   const facts = [b.author, b.genre, b.pages && `${ar(b.pages)} صفحة`, b.year && ar(b.year)].filter(Boolean);
   const ids = [['رقم الإيداع', b.deposit_no], ['ردمك', b.isbn]].filter(([, n]) => n);
   const readable = b.id === READABLE_BOOK, sold = SHOP_OPEN && b.price != null;
+  const gone = sold && !!b.sold_out; // no copies left: nothing on this page sends the reader looking for one
   return (
-    <Frame section="shelf" step={reviewed ? 'find' : 'book'} bookId={b.id}>
+    <Frame section="shelf" step={reviewed && !gone ? 'find' : 'book'} bookId={b.id} noFind={gone}>
       <Suspense><OpenForm /></Suspense>
       <Link className="back" href="/shelf">→ رجوع إلى الرف</Link>
       <section className="book-hero">
@@ -37,7 +38,7 @@ export default function BookView({ book: b }: { book: Book }) {
           {!!facts.length && <ul className="facts">{facts.map((f) => <li key={f}>{f}</li>)}</ul>}
           <div className="note"><h2>رأي الناشر</h2>{b.review.split('\n').filter((p) => p.trim()).map((p, i) => <p key={i}>{p}</p>)}</div>
           {!!ids.length && <dl className="book-ids">{ids.map(([label, n]) => <div key={label}><dt>{label}</dt><dd><bdi dir="ltr">{n}</bdi></dd></div>)}</dl>}
-          <div className="actions">{sold && <BuyButton book={b} />}{readable && <Link className={`btn ${sold ? 'btn-leaf' : 'btn-sun'}`} href="/read">📖 اقرأ القصة كاملة ←</Link>}<Link className={`btn ${readable || sold ? 'btn-ghost' : 'btn-sun'}`} href={`/find/${b.id}`}>تتبّع الكتاب في مكتبات الكويت ←</Link><button type="button" className="btn btn-ghost" onClick={focusForm}>اكتب مراجعتك</button></div>
+          <div className="actions">{sold && <BuyButton book={b} />}{readable && <Link className={`btn ${sold ? 'btn-leaf' : 'btn-sun'}`} href="/read">📖 اقرأ القصة كاملة ←</Link>}{!gone && <Link className={`btn ${readable || sold ? 'btn-ghost' : 'btn-sun'}`} href={`/find/${b.id}`}>تتبّع الكتاب في مكتبات الكويت ←</Link>}<button type="button" className="btn btn-ghost" onClick={focusForm}>اكتب مراجعتك</button></div>
         </div>
       </section>
       <section className="split">
@@ -45,7 +46,10 @@ export default function BookView({ book: b }: { book: Book }) {
           <div className="section-title" style={{ marginTop: 0 }}><h2>مراجعات القرّاء</h2><span className="meta">{!!average && <><b className="average">★ {ar(average.toFixed(1)).replace('.', '٫')}</b> من ٥ </>}({ar(list.length)} مراجعة)</span></div>
           <ReviewList item={{ book_id: b.id }} empty={`كن أول من يكتب رأيه في «${b.title}». يستغرق ذلك أقل من دقيقة.`} />
         </div>
-        <ReviewForm item={{ book_id: b.id }} title="اكتب مراجعتك" onDone={() => setReviewed(true)} thanks={(p) => ({
+        <ReviewForm item={{ book_id: b.id }} title="اكتب مراجعتك" onDone={() => setReviewed(true)} thanks={(p) => gone ? {
+          text: 'نُشرت مراجعتك على صفحة الكتاب.',
+          cta: <Link className="btn btn-sun" href="/shelf">إلى رفّ الكتب ←</Link>,
+        } : ({
           text: `نُشرت مراجعتك على صفحة الكتاب. الخطوة الأخيرة: ابحث عن «${b.title}» في مكتبة قريبة منك.`,
           cta: <Link className="btn btn-sun" href={`/find/${b.id}?gov=${KW.governorates.indexOf(p.gov)}`}>تتبّع الكتاب في {p.gov} ←</Link>,
         })} />
