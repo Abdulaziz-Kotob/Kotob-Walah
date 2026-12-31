@@ -3,9 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { dropCover, shrink, uploadCover } from '@/lib/covers';
 import type { Book } from '@/lib/data';
 import { SHOP_OPEN } from '@/lib/shop';
-import { supabase, SUPABASE_URL } from '@/lib/supabase';
+import { supabase } from '@/lib/supabase';
 import { useAuth } from './Auth';
 import Articles from './Articles';
 import Bird from './Bird';
@@ -14,10 +15,10 @@ import Frame from './Frame';
 import Orders from './Orders';
 import { toast } from './Toast';
 import Readers from './Readers';
+import Stories from './Stories';
 import Users from './Users';
 
 type Draft = Omit<Book, 'id' | 'h' | 'w' | 'mark'> & { id?: string };
-const COVERS = `${SUPABASE_URL}/storage/v1/object/public/covers/`;
 const STYLES: [Book['style'], string][] = [['plain', 'لون واحد'], ['stripes', 'تدرّج أصفر وأحمر'], ['blue', 'تدرّج أزرق'], ['lines', 'أبيض بخطوط'], ['taped', 'بيج بورقة ملصقة']];
 
 /** Dark or light letters, whichever reads better on this spine. */
@@ -27,16 +28,6 @@ function darkText(style: Book['style'], color: string) {
   return r * .299 + g * .587 + b * .114 > 150;
 }
 
-/** Phone photos are huge: shrink to a size that suits the site. */
-async function shrink(file: File): Promise<Blob> {
-  const img = await createImageBitmap(file), k = Math.min(1, 1200 / Math.max(img.width, img.height));
-  const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-  const g = c.getContext('2d')!; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); img.close();
-  return new Promise((ok, no) => c.toBlob((b) => b ? ok(b) : no(new Error('image')), 'image/jpeg', .86));
-}
-async function dropCover(url: string | null) {
-  if (url?.startsWith(COVERS)) await supabase().storage.from('covers').remove([url.slice(COVERS.length)]);
-}
 /** Ask the site to show the change now rather than within the hour. */
 async function publish() {
   const { data } = await supabase().auth.getSession();
@@ -46,7 +37,7 @@ async function publish() {
 
 export default function Admin() {
   const { user, ready, admin } = useAuth();
-  const [tab, setTab] = useState<'books' | 'articles' | 'orders' | 'users' | 'readers'>('books');
+  const [tab, setTab] = useState<'books' | 'articles' | 'stories' | 'orders' | 'users' | 'readers'>('books');
   if (!ready || (user && admin === null)) return <Frame><div className="loading"><Bird className="hop" style={{ width: 70, height: 46 }} /><span>لحظة…</span></div></Frame>;
   if (!admin) return (
     <Frame><div className="state" style={{ margin: '2rem auto', maxWidth: 520 }}><Bird /><h1 style={{ fontSize: '1.6rem' }}>هذه الصفحة للإدارة</h1>
@@ -57,11 +48,12 @@ export default function Admin() {
   return (
     <Frame>
       <nav className="admin-tabs" aria-label="أقسام الإدارة">
-        {([['books', 'الكتب'], ['articles', 'المقالات'], ...(SHOP_OPEN ? [['orders', 'الطلبات']] as const : []), ['users', 'المستخدمون'], ['readers', 'ملخص القرّاء']] as const).map(([k, label]) => <button key={k} type="button" aria-current={tab === k ? 'page' : undefined} onClick={() => setTab(k)}>{label}</button>)}
+        {([['books', 'الكتب'], ['articles', 'المقالات'], ['stories', 'قصص قرأتها'], ...(SHOP_OPEN ? [['orders', 'الطلبات']] as const : []), ['users', 'المستخدمون'], ['readers', 'ملخص القرّاء']] as const).map(([k, label]) => <button key={k} type="button" aria-current={tab === k ? 'page' : undefined} onClick={() => setTab(k)}>{label}</button>)}
       </nav>
       {/* kept in place so a half-written book or article survives a look at the users */}
       <div hidden={tab !== 'books'}><Books /></div>
       <div hidden={tab !== 'articles'}><Articles publish={publish} /></div>
+      <div hidden={tab !== 'stories'}><Stories publish={publish} /></div>
       {tab === 'orders' && <Orders />}
       {tab === 'users' && <Users />}
       {tab === 'readers' && <Readers />}
@@ -163,12 +155,7 @@ function BookForm({ start, onClose, onSaved }: { start: Draft; onClose: () => vo
     const db = supabase();
     let uploaded: string | null = null;
     try {
-      if (file) {
-        const name = `${crypto.randomUUID()}.jpg`;
-        const up = await db.storage.from('covers').upload(name, file.blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
-        if (up.error) throw up.error;
-        uploaded = COVERS + name;
-      }
+      if (file) uploaded = await uploadCover(file.blob);
       const row = {
         title: d.title.trim(), author: d.author.trim(), genre: d.genre.trim(), tagline: d.tagline.trim(), pages: d.pages, year: d.year, deposit_no: d.deposit_no.trim(), isbn: d.isbn.trim(), review: d.review.trim(),
         cover: uploaded ?? d.cover, color: d.color, style: d.style, dark: darkText(d.style, d.color), position: d.position, published: d.published,

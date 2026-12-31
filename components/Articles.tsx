@@ -1,15 +1,13 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ar, articleDay, type Article } from '@/lib/data';
+import { ar, articleDay, countComments, type Article } from '@/lib/data';
 import { supabase } from '@/lib/supabase';
 import Bird from './Bird';
 import { toast } from './Toast';
 
 type Row = Article & { comments: { id: string }[] };
 type Draft = { id?: string; title: string; body: string };
-
-const talk = (n: number) => !n ? 'بلا تعليقات' : n === 1 ? 'تعليق واحد' : n === 2 ? 'تعليقان' : `${ar(n)} ${n <= 10 ? 'تعليقات' : 'تعليقاً'}`;
 
 /** Admin: write articles, and move the older ones, comments and all, to "previous articles". Readers can only comment. */
 export default function Articles({ publish }: { publish: () => Promise<boolean> }) {
@@ -20,7 +18,7 @@ export default function Articles({ publish }: { publish: () => Promise<boolean> 
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
-    const { data, error } = await supabase().from('articles').select('*,comments:reviews(id)').order('created_at', { ascending: false }).order('id');
+    const { data, error } = await supabase().from('articles').select('*,comments:reviews(id)').eq('kind', 'article').order('created_at', { ascending: false }).order('id');
     setFailed(!!error); if (data) setRows(data);
   }, []);
   useEffect(() => { void load(); }, [load]);
@@ -40,7 +38,7 @@ export default function Articles({ publish }: { publish: () => Promise<boolean> 
   const move = (ids: string[], archived: boolean, done: string) => act(() => supabase().from('articles').update({ archived }).in('id', ids).select('id'), done);
   const remove = (a: Row) => {
     const n = a.comments.length;
-    if (confirm(`حذف «${a.title}» نهائياً${n ? ` مع ${talk(n)}` : ''}؟ لا يمكن التراجع. لإبقائها مع تعليقاتها، انقلها إلى المقالات السابقة بدلاً من الحذف.`)) void act(() => supabase().from('articles').delete().eq('id', a.id).select('id'), 'حُذفت المقالة');
+    if (confirm(`حذف «${a.title}» نهائياً${n ? ` مع ${countComments(n)}` : ''}؟ لا يمكن التراجع. لإبقائها مع تعليقاتها، انقلها إلى المقالات السابقة بدلاً من الحذف.`)) void act(() => supabase().from('articles').delete().eq('id', a.id).select('id'), 'حُذفت المقالة');
   };
 
   if (editing) return <ArticleForm start={editing} onClose={() => setEditing(null)} onSaved={async (t) => { await changed(t); setEditing(null); }} />;
@@ -50,7 +48,7 @@ export default function Articles({ publish }: { publish: () => Promise<boolean> 
     <ol className="admin-list">
       {items.map((a) => (
         <li key={a.id}>
-          <div className="who"><h3>{a.title}</h3><span>{articleDay(a)}، {talk(a.comments.length)}</span></div>
+          <div className="who"><h3>{a.title}</h3><span>{articleDay(a)}، {countComments(a.comments.length)}</span></div>
           <div className="tools">
             <button type="button" disabled={busy} aria-label={`عدّل «${a.title}»`} onClick={() => setEditing({ id: a.id, title: a.title, body: a.body })}>تعديل</button>
             {a.archived ? <button type="button" disabled={busy} aria-label={`أعد «${a.title}» إلى المقالات الحالية`} onClick={() => move([a.id], false, 'عادت المقالة مع تعليقاتها')}>أعدها إلى الحالية</button>

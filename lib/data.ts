@@ -9,8 +9,8 @@ export type Book = {
   cover: string | null; mark: string | null; color: string; style: 'plain' | 'stripes' | 'lines' | 'blue' | 'taped'; dark: boolean;
   h: number; w: number; position: number; published: boolean;
 };
-/** A row of the articles table. */
-export type Article = { id: string; title: string; body: string /* one paragraph per line */; created_at: string; archived: boolean };
+/** A row of the articles table. kind "story" = a book by someone else that the publisher read: it has a cover, and body is the comment on it. */
+export type Article = { id: string; kind: 'article' | 'story'; title: string; author: string; body: string /* one paragraph per line */; cover: string | null; created_at: string; archived: boolean };
 /** A row of the shops table, with the books it has (rows of shop_books). */
 export type Shop = { id: string; name: string; area: string; gov: string; hours: string; stock: { book_id: string; level: number }[] };
 
@@ -57,6 +57,8 @@ export function minutes(a: Article) {
   const n = Math.max(1, Math.round(a.body.split(/\s+/).length / 150));
   return n === 1 ? 'دقيقة قراءة' : n === 2 ? 'دقيقتا قراءة' : `${ar(n)} ${n <= 10 ? 'دقائق' : 'دقيقة'} قراءة`;
 }
+
+export const countComments = (n: number) => !n ? 'بلا تعليقات' : n === 1 ? 'تعليق واحد' : n === 2 ? 'تعليقان' : `${ar(n)} ${n <= 10 ? 'تعليقات' : 'تعليقاً'}`;
 
 /** Arabic-Indic digits */
 export const ar = (n: number | string) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]);
