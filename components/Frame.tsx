@@ -9,7 +9,7 @@ import { toast } from './Toast';
 import Bird from './Bird';
 
 export type Step = 'shelf' | 'book' | 'find';
-type Section = 'shelf' | 'articles' | 'shops';
+type Section = 'shelf' | 'philosophy' | 'articles' | 'shops';
 
 const STEPS = [
   { k: 'mission', label: 'الرسالة' },
@@ -20,6 +20,7 @@ const STEPS = [
 ];
 const NAV: { k: Section; href: string; label: string; cls?: string }[] = [
   { k: 'shelf', href: '/shelf', label: 'رفّ الكتب' },
+  { k: 'philosophy', href: '/philosophy', label: 'فلسفتنا' },
   { k: 'articles', href: '/articles', label: 'المقالات' },
   { k: 'shops', href: '/shops', label: 'ابحث عن مكتبة', cls: 'search-link' },
 ];
