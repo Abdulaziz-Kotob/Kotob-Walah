@@ -78,7 +78,7 @@ export default function Frame({ section, step, bookId, noFind, children }: { sec
       {step && <Trail now={step} bookId={bookId} noFind={noFind} />}
       <main id="main" className="page">{children}</main>
       <footer className="foot">
-        <span>المكتبات والمقالات هنا أمثلة تجريبية للعرض. تحتاج إلى حساب للتقييم والتعليق فقط.</span>
+        <span>المقالات هنا أمثلة تجريبية للعرض. تحتاج إلى حساب للتقييم والتعليق فقط.</span>
         <span>حالات التصميم: <Link href="/shelf?state=loading">تحميل</Link>، <Link href="/find/b3?gov=4">لا نتائج</Link>، <Link href="/find/b1?state=error">خطأ</Link></span>
       </footer>
     </div></div>
