@@ -1,7 +1,7 @@
 'use client';
 import { useRef, useState } from 'react';
 import Link from 'next/link';
-import { ar, level, STOCK, type Book, type Shop } from '@/lib/data';
+import { ar, countShops, level, STOCK, type Book, type Shop } from '@/lib/data';
 import Bird from './Bird';
 
 const firstLetter = (name: string) => name.trim().charAt(0).replace(/[أإآ]/, 'ا');
@@ -11,7 +11,8 @@ export default function Shops({ books, shops }: { books: Book[]; shops: Shop[] }
   const [text, setText] = useState('');
   const input = useRef<HTMLInputElement>(null);
   const q = text.trim();
-  const list = [...shops].sort((a, b) => a.name.localeCompare(b.name, 'ar')).filter((s) => !q || `${s.name} ${s.area} ${s.gov}`.includes(q));
+  // A bookshop with none of our books has nothing to show the reader.
+  const list = shops.filter((s) => books.some((b) => level(s, b.id))).sort((a, b) => a.name.localeCompare(b.name, 'ar')).filter((s) => !q || `${s.name} ${s.area} ${s.gov}`.includes(q));
   const groups: { l: string; items: Shop[] }[] = [];
   for (const s of list) {
     const l = firstLetter(s.name);
@@ -25,7 +26,7 @@ export default function Shops({ books, shops }: { books: Book[]; shops: Shop[] }
         <nav className="letters" aria-label="الحروف">{groups.map(({ l }) => <button key={l} type="button" onClick={() => document.getElementById(`letter-${l}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>{l}</button>)}</nav>
       </div>
       {!list.length ? <div className="state"><Bird /><h3>لا توجد مكتبة بهذا الاسم</h3><p>جرّب اسماً آخر أو امسح البحث.</p><button type="button" className="btn btn-sun" onClick={() => { setText(''); input.current?.focus(); }}>امسح البحث</button></div>
-        : <p className="summary" style={{ marginTop: 0 }}>{ar(list.length)} مكتبة{q && ` تطابق «${q}»`}</p>}
+        : <p className="summary" style={{ marginTop: 0 }}>{countShops(list.length)}{q && ` تطابق «${q}»`}</p>}
       {groups.map(({ l, items }) => (
         <section key={l} className="az-group" id={`letter-${l}`}><h2 className="az-letter">{l}</h2><div className="az-list">
           {items.map((s) => {

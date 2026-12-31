@@ -532,7 +532,8 @@ textarea.input { min-height: 110px; resize: vertical; line-height: 1.7; }
 .admin-list .stock { border: 0; margin: 0; padding: 0; min-width: 0; }
 .admin-list .stock:disabled { opacity: .6; }
 .add-shop { margin-bottom: 1.4rem; }
-.add-shop h2 { margin-bottom: .8rem; }
+.add-shop h2, .known-shops h2 { margin-bottom: .8rem; }
+.known-shops { margin-bottom: 1.4rem; }
 .admin-form { position: static; }
 .admin-form h1 { font-size: 1.7rem; margin-bottom: 1.2rem; }
 .admin-form .cols { display: grid; grid-template-columns: 1.6fr 1fr; gap: 2rem; }

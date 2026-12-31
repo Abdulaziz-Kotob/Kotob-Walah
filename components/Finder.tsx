@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import KW, { ar, level, STOCK, type Book, type Shop } from '@/lib/data';
+import KW, { countShops, level, STOCK, type Book, type Shop } from '@/lib/data';
 import { useProfile } from '@/lib/reader';
 import Bird from './Bird';
 import Frame from './Frame';
@@ -28,6 +28,7 @@ export default function Finder({ books, shops, bookId, gov: fromUrl, error }: { 
     return () => clearTimeout(t);
   }, [key, failing, book, gov, query]);
 
+  const listed = shops.some((s) => book ? level(s, book) : s.stock.length); // nothing to search in otherwise
   const read = shown?.ok ? books.find((b) => b.id === shown.s.bookId) : undefined; // the last thing on the page: come back and review it
 
   const again = () => setRun((n) => n + 1);
@@ -43,7 +44,7 @@ export default function Finder({ books, shops, bookId, gov: fromUrl, error }: { 
     <Frame section="shops" step={start && 'find'} bookId={start?.id}>
       {start && <Link className="back" href={`/book/${start.id}`}>→ رجوع إلى «{start.title}»</Link>}
       <div className="page-head"><div><h1>{start ? `تتبّع «${start.title}»` : 'ابحث عن مكتبة في الكويت'}</h1>
-        <p className="lead">{start ? 'هذه كل المكتبات. تحتها تستطيع البحث حسب عنوانك أو حسب اسم المكتبة.' : 'اختر كتاباً لترى أين يتوفر.'}</p></div></div>
+        <p className="lead">{start ? 'المكتبات التي يتوفر فيها الكتاب. تحتها تستطيع البحث حسب عنوانك أو حسب اسم المكتبة.' : 'اختر كتاباً لترى أين يتوفر.'}</p></div></div>
       {!start && <div className="field"><label htmlFor="fb">الكتاب</label>
         <select className="input" id="fb" value={book} onChange={(e) => { setBook(e.target.value); again(); }}>
           <option value="">كل المكتبات (بلا كتاب محدد)</option>
@@ -54,7 +55,7 @@ export default function Finder({ books, shops, bookId, gov: fromUrl, error }: { 
           : !shown.ok ? <div className="state error"><Bird /><h3>تعذّر الوصول إلى المكتبات</h3><p>يبدو أن الاتصال انقطع. تأكد من الإنترنت ثم حاول مجدداً؛ لن تفقد اختياراتك.</p><button type="button" className="btn btn-sun" onClick={() => { setFailing(false); again(); }}>حاول مجدداً</button></div>
           : <Results s={shown.s} shops={shops} b={books.find((b) => b.id === shown.s.bookId)} near={profile?.gov} all={all} />}
       </div>
-      <div className="ways" role="search">
+      {listed && <div className="ways" role="search">
         <button type="button" className="btn btn-leaf" aria-expanded={open === 'gov'} aria-controls="by-gov" onClick={() => toggle('gov')}>ابحث حسب عنوانك <span aria-hidden="true">{open === 'gov' ? '▴' : '▾'}</span></button>
         <fieldset className="finder" id="by-gov" hidden={open !== 'gov'}><legend className="sr">المحافظة</legend><div className="chips">
           {KW.governorates.map((g, i) => (
@@ -65,31 +66,31 @@ export default function Finder({ books, shops, bookId, gov: fromUrl, error }: { 
         <form className="finder by-name" id="by-name" hidden={open !== 'name'} noValidate onSubmit={(e) => { e.preventDefault(); search(-1, q); }}>
           <label className="sr" htmlFor="fq">اسم المكتبة أو المنطقة</label><input className="input" id="fq" placeholder="مثلاً: السالمية" value={q} onChange={(e) => setQ(e.target.value)} /><button className="btn btn-sun" type="submit">ابحث</button>
         </form>
-      </div>
-      {read && <div className="search-strip" style={{ marginTop: '1.6rem' }}><p><b>وجدت كتابك؟</b> بعد أن تقرأه، عُد واكتب رأيك؛ قرّاء آخرون يتبعون أثرك.</p><Link className="btn btn-ghost" href={`/book/${read.id}?write=1`}>اكتب مراجعتك</Link><Link className="btn btn-leaf" href="/shelf">اختر كتاباً آخر</Link></div>}
+      </div>}
+      {read && listed && <div className="search-strip" style={{ marginTop: '1.6rem' }}><p><b>وجدت كتابك؟</b> بعد أن تقرأه، عُد واكتب رأيك؛ قرّاء آخرون يتبعون أثرك.</p><Link className="btn btn-ghost" href={`/book/${read.id}?write=1`}>اكتب مراجعتك</Link><Link className="btn btn-leaf" href="/shelf">اختر كتاباً آخر</Link></div>}
     </Frame>
   );
 }
 
 function Results({ s, shops, b, near, all }: { s: Search; shops: Shop[]; b?: Book; near?: string; all: () => void }) {
   const gov = KW.governorates[s.gov], place = gov ? `في ${gov}` : s.q ? `تطابق «${s.q}»` : 'في كل الكويت', narrowed = !!gov || !!s.q;
-  const list = shops.filter((x) => (!gov || x.gov === gov) && (!s.q || `${x.name} ${x.area} ${x.gov}`.includes(s.q)))
-    .map((shop) => ({ shop, k: b ? level(shop, b.id) : -1 }));
-  if (b) list.sort((x, y) => y.k - x.k);
-  const have = list.filter((x) => x.k > 0).length;
+  // Only the bookshops the admin page lists for this book; without a book, those that have any of ours.
+  const list = shops.map((shop) => ({ shop, k: b ? level(shop, b.id) : -1 }))
+    .filter(({ shop: x, k }) => (b ? k > 0 : x.stock.length) && (!gov || x.gov === gov) && (!s.q || `${x.name} ${x.area} ${x.gov}`.includes(s.q)))
+    .sort((x, y) => y.k - x.k);
 
-  if (!list.length || (b && !have && narrowed)) return (
+  if (!list.length) return (
     <div className="state"><Bird />
-      <h3>{!list.length ? s.q ? `لا توجد مكتبة ${place}` : `لا توجد مكتبة ${place} بعد` : `«${b!.title}» غير متوفر حالياً ${s.q ? `في مكتبات ${place}` : place}`}</h3>
+      <h3>{b ? `«${b.title}» غير متوفر حالياً ${s.q ? `في مكتبة ${place}` : gov ? place : 'في المكتبات'}` : `لا توجد مكتبة ${place}`}</h3>
       <p>{gov ? 'قد تجده في محافظة قريبة.' : narrowed ? 'جرّب كلمة أخرى.' : 'عُد إلينا قريباً.'}</p>
       {narrowed && <button type="button" className="btn btn-sun" onClick={all}>اعرض كل المكتبات</button>}</div>
   );
   return (
     <>
-      <p className="summary">{b ? have ? <>«<b>{b.title}</b>» متوفر في <b>{ar(have)}</b> من {ar(list.length)} مكتبات {place}.</> : <>«<b>{b.title}</b>» غير متوفر حالياً في أي من هذه المكتبات.</> : <>وجدنا <b>{ar(list.length)}</b> مكتبات {place}. اختر كتاباً لترى أين يتوفر.</>}{narrowed && <> <button type="button" className="text-btn" onClick={all}>اعرض كل المكتبات</button></>}</p>
+      <p className="summary">{b ? <>«<b>{b.title}</b>» متوفر في <b>{countShops(list.length)}</b> {place}.</> : <>وجدنا <b>{countShops(list.length)}</b> {place}. اختر كتاباً لترى أين يتوفر.</>}{narrowed && <> <button type="button" className="text-btn" onClick={all}>اعرض كل المكتبات</button></>}</p>
       <div className="results">
         {list.map(({ shop, k }) => (
-          <article key={shop.id} className={'shop' + (shop.gov === near && k !== 0 ? ' near' : '')}>
+          <article key={shop.id} className={'shop' + (shop.gov === near ? ' near' : '')}>
             {shop.gov === near && <span className="near-tag">قريبة منك</span>}
             <h3>{shop.name}</h3><span className="where">{[shop.area, shop.gov, shop.hours].filter(Boolean).join('، ')}</span>
             {k >= 0 && <span className={`badge s${k}`}>{STOCK[k]}</span>}

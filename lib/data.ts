@@ -65,5 +65,8 @@ export const STOCK = ['غير متوفر حالياً', 'نسخ قليلة', 'م
 /** A book in a shop: 2 = available, 1 = few copies, 0 = not available. */
 export const level = (shop: Shop, bookId: string) => shop.stock.find((x) => x.book_id === bookId)?.level ?? 0;
 
+/** "مكتبة واحدة", "مكتبتين", "٣ مكتبات", "١١ مكتبة" */
+export const countShops = (n: number) => n === 1 ? 'مكتبة واحدة' : n === 2 ? 'مكتبتين' : `${ar(n)} ${n <= 10 ? 'مكتبات' : 'مكتبة'}`;
+
 /** Arabic-Indic digits */
 export const ar = (n: number | string) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]);
