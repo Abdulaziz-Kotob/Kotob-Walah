@@ -10,7 +10,7 @@ export type Book = {
   h: number; w: number; position: number; published: boolean;
 };
 /** A row of the articles table. kind "story" = a book by someone else that the publisher read: it has a cover, and body is the comment on it. */
-export type Article = { id: string; kind: 'article' | 'story'; title: string; author: string; body: string /* one paragraph per line */; cover: string | null; created_at: string; archived: boolean };
+export type Article = { id: string; kind: 'article' | 'story'; title: string; author: string; body: string /* one paragraph per line */; cover: string | null; pdf: string | null; created_at: string; archived: boolean };
 /** A row of the shops table, with the books it has (rows of shop_books). */
 export type Shop = { id: string; name: string; area: string; gov: string; hours: string; stock: { book_id: string; level: number }[] };
 

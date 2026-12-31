@@ -544,6 +544,8 @@ textarea.input { min-height: 110px; resize: vertical; line-height: 1.7; }
 .admin-form .two { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 .admin-form .help { font-size: .82rem; color: var(--ink-2); margin: .35rem 0 0; }
 .admin-form .cover-now { max-width: 150px; max-height: 200px; border-radius: 6px; border: 1px solid var(--line); margin-bottom: .6rem; }
+.admin-form .pdf-now { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; margin: 0 0 .3rem; font-size: .92rem; }
+.admin-form .pdf-now bdi { overflow-wrap: anywhere; }
 .admin-form input[type="file"] { max-width: 100%; font-size: .9rem; }
 .admin-form input[type="color"] { width: 72px; height: 42px; padding: 3px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; cursor: pointer; }
 .admin-form .check { display: flex; align-items: center; gap: .6rem; font-weight: 500; }
