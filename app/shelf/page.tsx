@@ -3,13 +3,14 @@ import { Suspense } from 'react';
 import Link from 'next/link';
 import ArticleCards from '@/components/ArticleCards';
 import Frame from '@/components/Frame';
-import { getBooks } from '@/lib/books';
+import { getArticles, getBooks } from '@/lib/books';
 import Shelf, { ShelfRows } from '@/components/Shelf';
 
 export const metadata: Metadata = { title: 'رفّ الكتب' };
 
 export default async function Page() {
-  const books = await getBooks();
+  const [books, articles] = await Promise.all([getBooks(), getArticles()]);
+  const latest = articles.filter((a) => !a.archived).slice(0, 3);
   return (
     <Frame section="shelf" step="shelf">
       <div className="page-head"><div><h1>رفّ الكتب</h1><p className="lead">إصدارات «كتب وله». اختر كتاباً لتقرأ رأي الناشر فيه، ثم اكتب رأيك وتتبّعه إلى أقرب مكتبة.</p></div>
@@ -22,10 +23,10 @@ export default async function Page() {
         </div></div>
       <Suspense fallback={<ShelfRows books={books} skeleton />}><Shelf books={books} /></Suspense>
       <div className="search-strip mid"><p><b>تبحث عن كتاب في مكتبة قريبة منك؟</b><br />تصفّح مكتبات الكويت مرتّبة حسب الحروف الهجائية.</p><Link className="btn btn-leaf" href="/shops">ابحث عن مكتبة ←</Link></div>
-      <section className="green-section" aria-labelledby="articles">
+      {!!latest.length && <section className="green-section" aria-labelledby="articles">
       <div className="section-title"><h2 id="articles">من المقالات</h2><Link href="/articles">كل المقالات ←</Link></div>
-      <ArticleCards />
-      </section>
+      <ArticleCards articles={latest} />
+      </section>}
     </Frame>
   );
 }

@@ -7,6 +7,7 @@ import type { Book } from '@/lib/data';
 import { SHOP_OPEN } from '@/lib/shop';
 import { supabase, SUPABASE_URL } from '@/lib/supabase';
 import { useAuth } from './Auth';
+import Articles from './Articles';
 import Bird from './Bird';
 import BookShops from './BookShops';
 import Frame from './Frame';
@@ -45,7 +46,7 @@ async function publish() {
 
 export default function Admin() {
   const { user, ready, admin } = useAuth();
-  const [tab, setTab] = useState<'books' | 'orders' | 'users' | 'readers'>('books');
+  const [tab, setTab] = useState<'books' | 'articles' | 'orders' | 'users' | 'readers'>('books');
   if (!ready || (user && admin === null)) return <Frame><div className="loading"><Bird className="hop" style={{ width: 70, height: 46 }} /><span>لحظة…</span></div></Frame>;
   if (!admin) return (
     <Frame><div className="state" style={{ margin: '2rem auto', maxWidth: 520 }}><Bird /><h1 style={{ fontSize: '1.6rem' }}>هذه الصفحة للإدارة</h1>
@@ -56,10 +57,11 @@ export default function Admin() {
   return (
     <Frame>
       <nav className="admin-tabs" aria-label="أقسام الإدارة">
-        {([['books', 'الكتب'], ...(SHOP_OPEN ? [['orders', 'الطلبات']] as const : []), ['users', 'المستخدمون'], ['readers', 'ملخص القرّاء']] as const).map(([k, label]) => <button key={k} type="button" aria-current={tab === k ? 'page' : undefined} onClick={() => setTab(k)}>{label}</button>)}
+        {([['books', 'الكتب'], ['articles', 'المقالات'], ...(SHOP_OPEN ? [['orders', 'الطلبات']] as const : []), ['users', 'المستخدمون'], ['readers', 'ملخص القرّاء']] as const).map(([k, label]) => <button key={k} type="button" aria-current={tab === k ? 'page' : undefined} onClick={() => setTab(k)}>{label}</button>)}
       </nav>
-      {/* kept in place so a half-written book survives a look at the users */}
+      {/* kept in place so a half-written book or article survives a look at the users */}
       <div hidden={tab !== 'books'}><Books /></div>
+      <div hidden={tab !== 'articles'}><Articles publish={publish} /></div>
       {tab === 'orders' && <Orders />}
       {tab === 'users' && <Users />}
       {tab === 'readers' && <Readers />}

@@ -1,4 +1,4 @@
-// Sample articles for the prototype. The books and bookshops live in the database; see lib/books.ts.
+// Fixed texts and lists. The books, bookshops and articles live in the database; see lib/books.ts.
 /** A row of the books table. */
 export type Book = {
   id: string; title: string; author: string; genre: string; tagline: string; pages: number | null; year: number | null;
@@ -9,12 +9,13 @@ export type Book = {
   cover: string | null; mark: string | null; color: string; style: 'plain' | 'stripes' | 'lines' | 'blue' | 'taped'; dark: boolean;
   h: number; w: number; position: number; published: boolean;
 };
-export type Article = { id: string; title: string; date: string; mins: number; body: string[] };
+/** A row of the articles table. */
+export type Article = { id: string; title: string; body: string /* one paragraph per line */; created_at: string; archived: boolean };
 /** A row of the shops table, with the books it has (rows of shop_books). */
 export type Shop = { id: string; name: string; area: string; gov: string; hours: string; stock: { book_id: string; level: number }[] };
 
 const KW: {
-  mission: string[]; articles: Article[]; governorates: string[]; nationalities: string[];
+  mission: string[]; governorates: string[]; nationalities: string[];
   ages: string[];
 } = {
   mission: [
@@ -29,25 +30,6 @@ const KW: {
     'تبعتهم ... توغلت معهم بعيداً ... و إلى الآن لم أعد من هناك ...',
     'أين أنا؟ ... لعلّي أدلُّك إلى هناك ...',
     '{FOLLOW} ... أنا ناشر كتاب الأحمدي ... هذه هي مهمتي'
-  ],
-
-  articles: [
-    { id: 'a1', title: 'لماذا نتبع الحكايات؟', date: '٢٠ نوفمبر ٢٠٢٦', mins: 4,
-      body: [
-        'كل قارئ يتذكر أول كتاب أخذه بعيداً. قد لا يتذكر العنوان، ولا الرسومات، لكنه يتذكر الشعور: أنه تبع شيئاً ولم يعد تماماً.',
-        'في «كتب وله» نبحث عن هذا الشعور في كل مخطوطة تصلنا. نسأل أنفسنا: هل سيتبع القارئ هذه الحكاية حتى آخرها؟',
-        'هذه المقالة الأولى في سلسلة نكتب فيها عن الكتب التي نختارها، ولماذا.'
-      ] },
-    { id: 'a2', title: 'كيف نصنع أغلفة كتبنا', date: '٢ نوفمبر ٢٠٢٦', mins: 3,
-      body: [
-        'أغلفة كتبنا مطويّة كالأوريغامي: أشكال بسيطة، وألوان من أشجار الكينا وسماء الصباح وزهر النوير.',
-        'نبدأ كل غلاف بسؤال واحد: ما الشكل الذي لم يُرسم بعد في هذه الحكاية؟'
-      ] },
-    { id: 'a3', title: 'القراءة مع الأطفال قبل النوم', date: '١٥ أكتوبر ٢٠٢٦', mins: 5,
-      body: [
-        'عشر دقائق كل مساء تكفي. اختر كتاباً قصيراً، واقرأه بصوتك العادي، ودَع الطفل يقلب الصفحات.',
-        'لا تسأله ماذا فهم؛ اسأله ماذا يتوقّع أن يحدث بعد ذلك.'
-      ] }
   ],
 
   governorates: ['العاصمة', 'حولي', 'الفروانية', 'الأحمدي', 'الجهراء', 'مبارك الكبير'],
@@ -67,6 +49,14 @@ export const level = (shop: Shop, bookId: string) => shop.stock.find((x) => x.bo
 
 /** "مكتبة واحدة", "مكتبتين", "٣ مكتبات", "١١ مكتبة" */
 export const countShops = (n: number) => n === 1 ? 'مكتبة واحدة' : n === 2 ? 'مكتبتين' : `${ar(n)} ${n <= 10 ? 'مكتبات' : 'مكتبة'}`;
+
+const day = new Intl.DateTimeFormat('ar-KW-u-nu-arab', { dateStyle: 'long', timeZone: 'Asia/Kuwait' });
+export const articleDay = (a: Article) => day.format(new Date(a.created_at));
+/** Reading time, at 150 words a minute. */
+export function minutes(a: Article) {
+  const n = Math.max(1, Math.round(a.body.split(/\s+/).length / 150));
+  return n === 1 ? 'دقيقة قراءة' : n === 2 ? 'دقيقتا قراءة' : `${ar(n)} ${n <= 10 ? 'دقائق' : 'دقيقة'} قراءة`;
+}
 
 /** Arabic-Indic digits */
 export const ar = (n: number | string) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]);

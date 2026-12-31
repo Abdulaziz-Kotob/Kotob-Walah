@@ -1,13 +1,13 @@
 import Link from 'next/link';
-import KW, { ar } from '@/lib/data';
+import { articleDay, minutes, type Article } from '@/lib/data';
 
-export default function ArticleCards() {
+export default function ArticleCards({ articles }: { articles: Article[] }) {
   return (
     <div className="cards">
-      {KW.articles.map((a) => (
+      {articles.map((a) => (
         <Link key={a.id} className="card" href={`/article/${a.id}`}>
-          <span className="meta">{a.date}، {ar(a.mins)} دقائق قراءة</span><h3>{a.title}</h3>
-          <span>{a.body[0].slice(0, 90)}…</span><span className="more">اقرأ المقالة ←</span>
+          <span className="meta">{articleDay(a)}، {minutes(a)}</span><h3>{a.title}</h3>
+          <span>{a.body.length > 90 ? a.body.slice(0, 90).trim() + '…' : a.body}</span><span className="more">اقرأ المقالة ←</span>
         </Link>
       ))}
     </div>

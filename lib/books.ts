@@ -1,4 +1,4 @@
-import type { Book, Shop } from './data';
+import type { Article, Book, Shop } from './data';
 import { SUPABASE_KEY, SUPABASE_URL } from './supabase';
 
 /** Published books, in shelf order. Remembered until the admin page says something changed. */
@@ -17,5 +17,14 @@ export async function getShops(): Promise<Shop[]> {
     headers: { apikey: SUPABASE_KEY }, next: { tags: ['books'], revalidate: 3600 },
   });
   if (!res.ok) throw new Error(`Could not load the bookshops (${res.status})`);
+  return res.json();
+}
+
+/** Every article, newest first, the previous (archived) ones too. Kept fresh the same way as the books. */
+export async function getArticles(): Promise<Article[]> {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/articles?select=*&order=created_at.desc,id`, {
+    headers: { apikey: SUPABASE_KEY }, next: { tags: ['books'], revalidate: 3600 },
+  });
+  if (!res.ok) throw new Error(`Could not load the articles (${res.status})`);
   return res.json();
 }
