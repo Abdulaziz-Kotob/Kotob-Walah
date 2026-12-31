@@ -393,7 +393,14 @@ textarea.input { min-height: 110px; resize: vertical; line-height: 1.7; }
 
 /* ---------------- Find page ---------------- */
 .finder { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 1.3rem 1.4rem; display: grid; gap: 1rem; }
-.finder-row { display: grid; grid-template-columns: 1.2fr 1fr auto; gap: .8rem; align-items: end; }
+.found { scroll-margin-top: 1rem; }
+.found .summary { margin-top: 0; }
+/* under the bookshops: two buttons, each unfolding its own way to search */
+.ways { display: grid; gap: .8rem; margin-top: 1.8rem; }
+.ways > .btn { min-height: 54px; font-size: 1.05rem; }
+.ways [hidden] { display: none; }
+.ways fieldset { margin: 0; min-width: 0; }
+.by-name { grid-template-columns: 1fr auto; }
 .results { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; margin-top: 1.4rem; }
 .shop { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem; display: grid; gap: .35rem; position: relative; }
 .shop.near { border-color: var(--leaf-2); box-shadow: 0 0 0 3px rgba(79,122,112,.15); }
@@ -445,7 +452,6 @@ textarea.input { min-height: 110px; resize: vertical; line-height: 1.7; }
   .cover { max-width: 220px; }
   .split { grid-template-columns: 1fr; }
   .form-card { position: static; }
-  .finder-row { grid-template-columns: 1fr; }
 }
 @media (max-width: 760px) {
   
