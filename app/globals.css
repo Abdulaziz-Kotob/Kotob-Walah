@@ -654,3 +654,29 @@ textarea.input { min-height: 110px; resize: vertical; line-height: 1.7; }
 .page.page .green-section .card:nth-child(3) { border-image: url('/assets/paper-lift-br.webp') 130 / 58px / 21.4px stretch; }
 .cards { gap: 1.4rem; }
 .reviews, .az-list { gap: 1.1rem; }
+
+/* ---------------- The black-and-white cabinet: the bookshelf on computers and tablets ---------------- */
+.only-cabinet { display: none; }
+@media (min-width: 761px) and (min-height: 501px) { .only-cabinet { display: block; } .only-drawn { display: none; } }
+.cabinet { position: relative; margin-bottom: 1.4rem; box-shadow: 0 0 0 1px #1b1b1b; }
+.cabinet picture img { display: block; width: 100%; height: auto; }
+.spot { position: absolute; border-radius: 6px; transition: backdrop-filter .2s, box-shadow .2s; }
+.spot:hover, .spot:focus-visible { backdrop-filter: brightness(1.18); box-shadow: 0 0 0 2px #fffdf7, 0 0 0 4px #1b1b1b; outline: none; z-index: 2; }
+.cabinet .tip {
+  position: absolute; bottom: calc(100% + 12px); left: 50%; transform: translate(-50%, 6px); width: max-content; max-width: 240px;
+  background: var(--ink); color: #fff; padding: .45rem .75rem; border-radius: 10px; font-size: .82rem; line-height: 1.5; text-align: center;
+  opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+}
+.cabinet .tip b { font-family: var(--serif); font-size: 1rem; display: block; }
+:is(.spot, .cab-book):hover .tip, :is(.spot, .cab-book):focus-visible .tip { opacity: 1; transform: translate(-50%, 0); }
+/* the books stand on the empty first shelf, left of the branch: black and white like the cabinet, in colour when pointed at */
+.cab-row { position: absolute; left: 16.6%; width: 53.6%; top: 38.2%; height: 11.55%; display: flex; justify-content: center; }
+.cab-book { position: relative; flex: none; width: max(12.3%, min(19.6%, 100% / var(--n))); height: 100%; padding: 0 .35%; display: flex; align-items: flex-end; text-decoration: none; transition: transform .25s cubic-bezier(.3,.7,.3,1.3); }
+/* from nine books on they keep their size and overlap a little; the one pointed at comes to the front */
+.cab-book:not(:last-child) { margin-inline-end: min(0%, (100% - var(--n) * 12.3%) / max(var(--n) - 1, 1)); }
+.cab-book img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
+.cab-book img, .no-cover { filter: grayscale(1) sepia(.3) hue-rotate(-14deg) contrast(1.12) brightness(.9) drop-shadow(0 2px 3px rgba(0,0,0,.7)); transition: filter .25s; }
+.no-cover { width: 100%; max-height: 100%; aspect-ratio: 3 / 4; display: grid; place-items: center; padding: .3rem; text-align: center; overflow: hidden; font-family: var(--serif); font-weight: 700; font-size: .82rem; line-height: 1.25; }
+.cab-book:hover, .cab-book:focus-visible { transform: translateY(-5px) scale(1.06); transform-origin: bottom; z-index: 3; outline: none; }
+.cab-book:hover :is(img, .no-cover), .cab-book:focus-visible :is(img, .no-cover) { filter: drop-shadow(0 4px 6px rgba(0,0,0,.8)); }
+.cab-book:focus-visible { box-shadow: 0 0 0 2px #fffdf7, 0 0 0 4px #1b1b1b; }

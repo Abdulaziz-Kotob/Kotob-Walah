@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import Link from 'next/link';
 import ArticleCards from '@/components/ArticleCards';
+import Cabinet from '@/components/Cabinet';
 import Frame from '@/components/Frame';
 import { getArticles, getBooks } from '@/lib/books';
 import Shelf, { ShelfRows } from '@/components/Shelf';
@@ -21,7 +22,8 @@ export default async function Page() {
           </a>
           <Link className="btn btn-sun" href="/write">✨ اكتب قصتك</Link>
         </div></div>
-      <Suspense fallback={<ShelfRows books={books} skeleton />}><Shelf books={books} /></Suspense>
+      <div className="only-cabinet"><Cabinet books={books} latest={latest[0]} /></div>
+      <div className="only-drawn"><Suspense fallback={<ShelfRows books={books} skeleton />}><Shelf books={books} /></Suspense></div>
       <div className="search-strip mid"><p><b>تبحث عن كتاب في مكتبة قريبة منك؟</b><br />تصفّح مكتبات الكويت مرتّبة حسب الحروف الهجائية.</p><Link className="btn btn-leaf" href="/shops">ابحث عن مكتبة ←</Link></div>
       {!!latest.length && <section className="green-section" aria-labelledby="articles">
       <div className="section-title"><h2 id="articles">من المقالات</h2><Link href="/articles">كل المقالات ←</Link></div>
